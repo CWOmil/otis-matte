@@ -81,6 +81,7 @@ h2 { font-size: clamp(1.2rem, 3.8vw, 1.52rem); line-height: 1.34; margin: 0; tex
 .hold-hint, footer, .notice { color: var(--muted); font-size: .875rem; }
 .hold-hint { margin: 8px 1px 0; text-align: center; }
 .pager { justify-content: space-between; }
+.pager-with-question { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; }
 .pager button { background: transparent; }
 .pager [data-finish] { color: #442a87; border-color: #8e7abf; background: #fff; }
 .text-button { border-color: transparent; }

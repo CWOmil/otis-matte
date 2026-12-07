@@ -49,6 +49,19 @@ try {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   assert.equal(await page.locator('.answer').textContent(), questions[0].answer);
 
+  // Knappraden efter att facit visats ska få plats på smala telefoner.
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await nothingOverflows(page), 'Horisontell överrullning i facit vid ' + width + ' px');
+    const previous = page.getByRole('button', { name: 'Föregående', exact: true });
+    const textLines = await previous.evaluate(button => {
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      return range.getClientRects().length;
+    });
+    assert.equal(textLines, 1, 'Föregående ska rymmas på en rad vid ' + width + ' px');
+  }
+
   await page.getByRole('button', { name: 'Öva igen', exact: true }).click();
   assert.equal(await page.locator('#repeat-count').textContent(), '1');
   await page.reload();

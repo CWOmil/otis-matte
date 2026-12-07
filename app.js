@@ -162,7 +162,7 @@
       </article>
       <div class="actions">${controls}</div>
       ${revealed ? '' : '<p id="hold-hint" class="hold-hint">Lös uppgiften först. Håll sedan inne knappen, mellanslag eller Enter.</p>'}
-      <div class="pager">
+      <div class="pager${revealed ? ' pager-with-question' : ''}">
         <button data-move="-1" ${list.length < 2 ? 'disabled' : ''}>Föregående</button>
         ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
         <button data-move="1" ${list.length < 2 ? 'disabled' : ''}>Nästa</button>
