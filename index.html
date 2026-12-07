@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181735">
+  <meta name="description" content="Mobila övningskort för andragradsekvationer och parabler i Matte 2b.">
+  <title>Otis Matte · Matte 2b</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./questions.js"></script>
+  <script defer src="./graph.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">x²</span>
+        <div><h1>Otis Matte</h1><p>Andragradsekvationer · Matte 2b</p></div>
+      </div>
+      <dl class="stats" aria-label="Mina framsteg">
+        <div><dt>Nivå</dt><dd id="level-stat">1</dd></div>
+        <div><dt>XP</dt><dd id="xp-stat">0</dd></div>
+        <div><dt>Dagar i rad</dt><dd id="streak-stat">0</dd></div>
+      </dl>
+    </div>
+  </header>
+  <main class="shell">
+    <nav class="modes" aria-label="Övningsläge">
+      <button type="button" data-mode="practice">Öva</button>
+      <button type="button" data-mode="repeat">Repetera <span id="repeat-count">0</span></button>
+      <button type="button" data-mode="exam">Provpass</button>
+    </nav>
+    <p id="storage-note" class="notice" role="status" hidden></p>
+    <p id="status" class="visually-hidden" role="status"></p>
+    <div id="view"></div>
+    <footer><span id="mastered-stat"></span><span id="level-next"></span></footer>
+    <noscript><p>Slå på JavaScript i webbläsaren för att använda övningskorten.</p></noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181735">
+  <meta name="description" content="Mobila övningskort för andragradsekvationer och parabler i Matte 2b.">
+  <title>Otis Matte · Matte 2b</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #24213c;
+  background: #f1eff9;
+  --ink: #24213c;
+  --muted: #605a76;
+  --accent: #5032ad;
+  --line: #dcd5ee;
+  --paper: #fff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+button, textarea { font: inherit; }
+button {
+  min-height: 46px; padding: 9px 14px; border: 1px solid #c9c1e0; border-radius: 12px;
+  color: var(--ink); background: var(--paper); font-weight: 650; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: #8171b2; background: #f6f3ff; }
+button:disabled { opacity: .48; cursor: default; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid #8a4c02; outline-offset: 3px;
+}
+h2:focus { outline: none; }
+[hidden] { display: none !important; }
+.shell { width: min(100% - 32px, 740px); margin-inline: auto; }
+.masthead { color: #fff; background: #181735; }
+.mast-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-block: 27px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center;
+  background: #e4d7ff; color: #37206e; border-radius: 16px; font: 700 1.65rem Georgia, serif;
+}
+h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -.05em; line-height: 1.05; }
+.brand p { margin: 5px 0 0; color: #dfd9f3; font-size: .875rem; }
+.stats { display: flex; margin: 0; min-width: 240px; padding: 9px 3px; border: 1px solid #5a517e; border-radius: 14px; }
+.stats div { display: flex; flex: 1; flex-direction: column; gap: 2px; padding-inline: 8px; text-align: center; }
+.stats div + div { border-left: 1px solid #5a517e; }
+.stats dt { color: #e2dcf5; font-size: .875rem; white-space: nowrap; }
+.stats dd { order: -1; margin: 0; font-size: 1.18rem; font-weight: 750; color: #ffe3a2; font-variant-numeric: tabular-nums; }
+main { padding-block: 26px 22px; }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #e5def3; padding: 4px; border-radius: 15px; }
+.modes button { border-color: transparent; background: transparent; padding-inline: 4px; }
+.modes button[aria-pressed="true"] { color: #fff; background: #39257c; }
+#repeat-count { font-variant-numeric: tabular-nums; margin-inline-start: .1em; }
+#view { margin-top: 21px; }
+.card-progress { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; font-weight: 700; }
+progress { appearance: none; display: block; width: 100%; height: 5px; border: 0; overflow: hidden; border-radius: 6px; margin: 8px 0 13px; background: #ddd4ef; }
+progress::-webkit-progress-bar { background: #ddd4ef; }
+progress::-webkit-progress-value { background: #684ac2; border-radius: 6px; }
+progress::-moz-progress-bar { background: #684ac2; border-radius: 6px; }
+.card {
+  padding: clamp(19px, 5vw, 34px); border: 1px solid var(--line); border-radius: 23px;
+  background: var(--paper); box-shadow: 0 10px 26px #24154e0b; overflow-wrap: anywhere;
+}
+.question {
+  min-height: 224px; background-color: #fff;
+  background-image: linear-gradient(90deg, #623db30a 1px, transparent 1px), linear-gradient(#623db30a 1px, transparent 1px);
+  background-size: 24px 24px; background-position: center center;
+}
+.topic {
+  color: #58399f; font-size: .875rem; font-weight: 750; margin: 0 0 12px;
+}
+h2 { font-size: clamp(1.2rem, 3.8vw, 1.52rem); line-height: 1.34; margin: 0; text-wrap: pretty; }
+.equation { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.35; margin: 20px 0 6px; }
+.answer { color: #402681; margin-top: 10px; }
+.revealed { border-top: 4px solid #7356bd; }
+.steps { padding-left: 1.65rem; line-height: 1.55; margin: 18px 0 0; }
+.steps li { padding-left: .3rem; }
+.steps li + li { margin-top: .55rem; }
+.steps li::marker, .options li::marker { color: #5738a3; font-weight: 750; }
+.options { padding-left: 2rem; margin: 12px 0 0; display: grid; gap: 4px; }
+.options li { border: 1px solid #e6dff1; border-radius: 8px; padding: 4px 9px; background: #fff; font: 1.12rem/1.35 Georgia, serif; }
+.actions, .pager { display: flex; gap: 9px; margin-top: 13px; }
+.actions > *, .pager > * { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.primary, [data-grade][aria-pressed="true"] { background: var(--accent); color: #fff; border-color: transparent; }
+.primary:hover:not(:disabled), [data-grade][aria-pressed="true"]:hover { background: #412692; border-color: transparent; }
+.hold { position: relative; min-height: 56px; overflow: hidden; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.hold-fill { position: absolute; inset: 0; background: #ffffff29; transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+.hold-label { position: relative; pointer-events: none; }
+.hold-hint, footer, .notice { color: var(--muted); font-size: .875rem; }
+.hold-hint { margin: 8px 1px 0; text-align: center; }
+.pager { justify-content: space-between; }
+.pager button { background: transparent; }
+.pager [data-finish] { color: #442a87; border-color: #8e7abf; background: #fff; }
+.text-button { border-color: transparent; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding: 16px 2px; }
+.empty p, .results p { line-height: 1.5; }
+label { display: block; margin-top: 18px; font-weight: 650; }
+label span { color: var(--muted); font-weight: 400; }
+textarea {
+  display: block; resize: vertical; width: 100%; border: 1px solid #9b8cb9; border-radius: 10px;
+  padding: 10px; color: var(--ink); background: #fff; margin-top: 7px;
+}
+.review { border-top: 1px solid var(--line); }
+.review summary { cursor: pointer; min-height: 46px; padding: 12px 2px; line-height: 1.4; font-weight: 650; }
+.review-rating { float: right; color: #5738a3; margin-left: 8px; font-size: .875rem; }
+.review-body { padding: 0 0 15px; }
+.my-answer { white-space: pre-wrap; color: var(--muted); }
+.plot { max-width: 474px; margin: 9px auto; }
+.plot svg { display: block; width: 100%; background: #faf8ff; border: 1px solid #e6def3; border-radius: 12px; }
+.plot text { fill: #413854; font: 12px system-ui, sans-serif; }
+.plot figcaption { color: var(--muted); text-align: center; margin-top: 5px; font-size: .875rem; }
+.grid-line { stroke: #ded7ec; }
+.plot-axis { fill: none; stroke: #4a415f; stroke-width: 1.35; }
+.parabola { fill: none; stroke: #5939af; stroke-width: 2.8; }
+.symmetry-axis { stroke: #a55305; stroke-width: 1.45; stroke-dasharray: 4 4; }
+.plot-dot { fill: #a34606; stroke: #fff; stroke-width: 1.2; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+@media (max-width: 510px) {
+  .mast-inner { gap: 16px; padding-block: 19px; }
+  .stats { min-width: 0; width: 100%; }
+  main { padding-top: 17px; }
+  #view { margin-top: 17px; }
+}
+@media (max-width: 360px) {
+  .shell { width: calc(100% - 22px); }
+  .pager { gap: 5px; }
+  .pager button { padding-inline: 5px; font-size: .875rem; }
+  .modes button { font-size: .875rem; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">x²</span>
+        <div><h1>Otis Matte</h1><p>Andragradsekvationer · Matte 2b</p></div>
+      </div>
+      <dl class="stats" aria-label="Mina framsteg">
+        <div><dt>Nivå</dt><dd id="level-stat">1</dd></div>
+        <div><dt>XP</dt><dd id="xp-stat">0</dd></div>
+        <div><dt>Dagar i rad</dt><dd id="streak-stat">0</dd></div>
+      </dl>
+    </div>
+  </header>
+  <main class="shell">
+    <nav class="modes" aria-label="Övningsläge">
+      <button type="button" data-mode="practice">Öva</button>
+      <button type="button" data-mode="repeat">Repetera <span id="repeat-count">0</span></button>
+      <button type="button" data-mode="exam">Provpass</button>
+    </nav>
+    <p id="storage-note" class="notice" role="status" hidden></p>
+    <p id="status" class="visually-hidden" role="status"></p>
+    <div id="view"></div>
+    <footer><span id="mastered-stat"></span><span id="level-next"></span></footer>
+    <noscript><p>Slå på JavaScript i webbläsaren för att använda övningskorten.</p></noscript>
+  </main>
+  <script>
+// Kanonisk uppgiftsbank. Behåll varje ID när du ändrar ett befintligt kort.
+const questionGroups = [
+  { topic: 'Nollproduktmetoden', make: product, rows: [
+    ['n01', 1, -3, 1, 7], ['n02', 1, 2, 1, -6], ['n03', 1, -4, 2, 3],
+    ['n04', 3, 2, 1, 5], ['n05', 1, 0, 4, -2], ['n06', 1, -2, 3, -2],
+  ] },
+  { topic: 'Konjugatregeln', make: conjugate, rows: [
+    ['k01', 2, 6, 12], ['k02', 3, 4, 29], ['k03', 2, 3, 19],
+    ['k04', 1, 5, -12], ['k05', 3, 2, 14], ['k06', 2, 4, -16],
+  ] },
+  { topic: 'Bråk och kvadrater', make: reciprocal, rows: [
+    ['b01', 3, 1, 9], ['b02', -1, 1, 16], ['b03', 0, 9, 4],
+    ['b04', 2, 1, 5], ['b05', -2, 4, 25],
+  ] },
+  { topic: 'Okänd parameter', make: parameter, rows: [
+    ['p01', 3, 1, 2, 4], ['p02', -2, -1, 3, 9], ['p03', 4, 1, -2, 1],
+    ['p04', 1, 2, 1, 2], ['p05', -3, -2, 2, 16],
+  ] },
+  { topic: 'Algebra och pq-formeln', make: pq, rows: [
+    ['a01', 2, 5, -7, 3, 9], ['a02', 3, -3, -11, 6, 1], ['a03', 1, 1, -14, 5, -2],
+    ['a04', 2, 4, -3, 0, 5], ['a05', 3, -5, 5, 1, 1], ['a06', 2, 10, 11, 2, 3],
+    ['a07', 1, 4, 2, 2, 7], ['a08', 4, 0, -4, 0, 0],
+  ] },
+  { topic: 'Nollställen och symmetri', make: symmetry, rows: [
+    ['s01', 2, 6, 1], ['s02', -5, -2, 1], ['s03', 7, 3, -1],
+    ['s04', -6, -2, -1], ['s05', 1, -0.5, 1],
+  ] },
+  { topic: 'Andragradsolikheter', make: inequality, rows: [
+    ['o01', 0, 5, '>'], ['o02', 0, 9, '≤'], ['o03', 2, 4, '<'],
+    ['o04', -1, 2, '≥'], ['o05', 3, 16, '>'],
+  ] },
+  { topic: 'Nollställe från två punkter', make: midpoint, rows: [
+    ['m01', -5, 8, 4], ['m02', -7, -1, -9], ['m03', 1, 7, 9],
+    ['m04', -4, 1, -5], ['m05', -3, 7, 5],
+  ] },
+  { topic: 'Grafer och funktioner', make: matchGraph, rows: [
+    ['g01', 1, 2, 3, 2], ['g02', -1, -1, 4, 0], ['g03', 1, -2, -1, 3],
+    ['g04', -1, 2, -2, 1], ['g05', 0.5, 0, -2, 4],
+  ] },
+];
+
+function number(value) {
+  return String(value === 0 ? 0 : value).replace('-', '−').replace('.', ',');
+}
+
+function expression(...terms) {
+  return terms.filter(([value]) => value !== 0).map(([value, variable = ''], index) => {
+    const sign = index === 0 ? (value < 0 ? '−' : '') : (value < 0 ? ' − ' : ' + ');
+    const magnitude = variable && Math.abs(value) === 1 ? '' : number(Math.abs(value));
+    return sign + magnitude + variable;
+  }).join('') || '0';
+}
+
+function gcd(a, b) {
+  return b === 0 ? a : gcd(b, a % b);
+}
+
+function fraction(n, d) {
+  const divisor = gcd(Math.abs(n), Math.abs(d));
+  return [n / divisor * Math.sign(d), Math.abs(d) / divisor];
+}
+
+function ratio(n, d) {
+  const [top, bottom] = fraction(n, d);
+  return number(top) + (bottom === 1 ? '' : '/' + number(bottom));
+}
+
+function radical(n, d = 1) {
+  // √(n/d) = √(n·d)/d. Dra sedan ut kvadratfaktorer och förkorta.
+  if (n === 0) return '0';
+  let inside = n * d;
+  let outside = 1;
+  for (let factor = 2; factor ** 2 <= inside; factor++) {
+    while (inside % (factor ** 2) === 0) {
+      inside /= factor ** 2;
+      outside *= factor;
+    }
+  }
+  const [top, bottom] = fraction(outside, d);
+  if (inside === 1) return ratio(top, bottom);
+  return (top === 1 ? '' : number(top)) + '√' + number(inside) + (bottom === 1 ? '' : '/' + number(bottom));
+}
+
+const linear = (a, b) => expression([a, 'x'], [b]);
+const poly = (a, b, c) => expression([a, 'x²'], [b, 'x'], [c]);
+const binomial = h => h === 0 ? 'x' : '(' + linear(1, -h) + ')';
+const square = h => binomial(h) + '²';
+const two = (variable, left, right) => variable + ' = ' + left + ' eller ' + variable + ' = ' + right;
+
+function around(variable, n, d, radN, radD = 1) {
+  if (!radN) return variable + ' = ' + ratio(n, d);
+  const [top, bottom] = fraction(radN, radD);
+  const from = Math.sqrt(top);
+  const over = Math.sqrt(bottom);
+  if (Number.isInteger(from) && Number.isInteger(over)) {
+    return two(variable, ratio(n * over - d * from, d * over), ratio(n * over + d * from, d * over));
+  }
+  return variable + ' = ' + (n === 0 ? '' : ratio(n, d) + ' ') + '±' + radical(top, bottom);
+}
+
+function product(a, r, b, s) {
+  const first = linear(a, -a * r);
+  const second = linear(b, -b * s);
+  const result = 'x = ' + number(r);
+  return {
+    prompt: 'Lös ekvationen. Svara exakt.', equation: '(' + first + ')(' + second + ') = 0',
+    answer: r === s ? result + ' (dubbelrot)' : two('x', number(Math.min(r, s)), number(Math.max(r, s))),
+    steps: [
+      'En produkt blir noll när minst en av faktorerna är noll.',
+      first + ' = 0 ger x = ' + number(r) + '. ' + second + ' = 0 ger x = ' + number(s) + '.',
+      r === s ? 'Båda faktorerna ger samma lösning. Det kallas en dubbelrot.' : 'Båda lösningarna fungerar eftersom var och en gör en faktor till noll.',
+    ],
+  };
+}
+
+function conjugate(a, b, rhs) {
+  const total = rhs + b ** 2;
+  return {
+    prompt: 'Lös ekvationen. Svara exakt.', equation: '(' + linear(a, b) + ')(' + linear(a, -b) + ') = ' + number(rhs),
+    answer: total === 0 ? 'x = 0' : 'x = ±' + radical(total, a ** 2),
+    steps: [
+      'Med konjugatregeln försvinner termerna med x. Kvar blir ' + poly(a ** 2, 0, -(b ** 2)) + ' = ' + number(rhs) + '.',
+      'Addera ' + number(b ** 2) + ' och dela sedan med ' + number(a ** 2) + '. Då får du x² = ' + ratio(total, a ** 2) + '.',
+      total === 0 ? 'Bara 0 har kvadraten 0.' : 'Ta kvadratroten. Både +' + radical(total, a ** 2) + ' och −' + radical(total, a ** 2) + ' har rätt kvadrat.',
+    ],
+  };
+}
+
+function reciprocal(h, n, rhs) {
+  return {
+    prompt: 'Lös ekvationen. Svara exakt.', equation: number(n) + ' / ' + square(h) + ' = ' + number(rhs),
+    answer: around('x', h, 1, n, rhs),
+    steps: [
+      'Nämnaren får aldrig vara noll. Därför är x = ' + number(h) + ' uteslutet.',
+      'Multiplicera båda leden med ' + square(h) + ' och dela sedan med ' + number(rhs) + '. Då får du ' + square(h) + ' = ' + ratio(n, rhs) + '.',
+      'Ta kvadratroten och ta med både plus och minus. Då är ' + linear(1, -h) + ' = ±' + radical(n, rhs) + '. Lös ut x. Inget av värdena gör nämnaren noll.',
+    ],
+  };
+}
+
+function parameter(slope, x, constant, rhs) {
+  const center = slope * x + constant;
+  const given = expression([slope, 'x'], [-1, 'a'], [constant]);
+  return {
+    prompt: 'För vilka värden på a gäller likheten?', equation: 'f(x) = ' + given + ' och (f(' + number(x) + '))² = ' + number(rhs),
+    answer: around('a', center, 1, rhs),
+    steps: [
+      'Sätt in x = ' + number(x) + ' i funktionen. Då är f(' + number(x) + ') = ' + expression([center], [-1, 'a']) + '.',
+      'Ta hänsyn till båda tecknen. För att kvadraten ska bli ' + number(rhs) + ' måste uttrycket vara +' + radical(rhs) + ' eller −' + radical(rhs) + '.',
+      'Lös båda ekvationerna för a. Då ligger de två värdena ' + radical(rhs) + ' från ' + number(center) + ' på var sin sida.',
+    ],
+  };
+}
+
+function pq(a, b, c, d, e) {
+  const p = b - d;
+  const q = c - e;
+  const delta = p ** 2 - 4 * a * q;
+  return {
+    prompt: 'Lös ekvationen med algebraisk metod. Svara exakt.', equation: poly(a, b, c) + ' = ' + linear(d, e),
+    answer: delta < 0 ? 'Inga reella lösningar' : around('x', -p, 2 * a, delta, 4 * a ** 2) + (delta === 0 ? ' (dubbelrot)' : ''),
+    steps: [
+      'Subtrahera hela högerledet från båda leden. Då får du ' + poly(a, p, q) + ' = 0.',
+      'Dela alla termer med ' + number(a) + '. I formen x² + px + q = 0 är då p = ' + ratio(p, a) + ' och q = ' + ratio(q, a) + '.',
+      'I pq-formeln x = −p/2 ± √((p/2)² − q) blir mittpunkten −p/2 = ' + ratio(-p, 2 * a) + ' och talet under rottecknet ' + ratio(delta, 4 * a ** 2) + '.',
+      delta < 0 ? 'Talet under rottecknet är negativt. En reell kvadrat kan aldrig vara negativ.' :
+        delta === 0 ? 'Kvadratroten är 0. De två tecknen ger samma lösning.' :
+          'Kvadratroten är ' + radical(delta, 4 * a ** 2) + '. Dra bort den från mittpunkten för det mindre värdet och lägg till den för det större.',
+    ],
+  };
+}
+
+function symmetry(root, h, direction) {
+  const other = 2 * h - root;
+  const a = direction;
+  const k = -a * (root - h) ** 2;
+  return {
+    prompt: 'En andragradsfunktion har ett nollställe vid x = ' + number(root) + ' och sitt ' +
+      (a > 0 ? 'minsta' : 'största') + ' värde vid x = ' + number(h) + '. Bestäm det andra nollstället.',
+    answer: 'x = ' + number(other),
+    steps: [
+      'Parabelns symmetrilinje går genom vändpunkten och är x = ' + number(h) + '.',
+      'Det kända nollstället ligger ' + number(Math.abs(root - h)) + ' steg ' + (root < h ? 'till vänster' : 'till höger') + ' om linjen.',
+      'Gå lika långt åt andra hållet. Då får du x = ' + number(other) + '.',
+    ],
+    answerGraph: { a, h, k, axis: true, marks: [[root, 0], [other, 0]] },
+  };
+}
+
+function inequality(h, rhs, op) {
+  const outer = op === '>' || op === '≥';
+  const inclusive = op === '≥' || op === '≤';
+  const distance = radical(rhs);
+  const exact = Number.isInteger(Math.sqrt(rhs));
+  const low = exact ? number(h - Math.sqrt(rhs)) : h === 0 ? '−' + distance : number(h) + ' − ' + distance;
+  const high = exact ? number(h + Math.sqrt(rhs)) : h === 0 ? distance : number(h) + ' + ' + distance;
+  const less = inclusive ? '≤' : '<';
+  const greater = inclusive ? '≥' : '>';
+  return {
+    prompt: 'Bestäm alla x som uppfyller olikheten. Svara exakt.', equation: square(h) + ' ' + op + ' ' + number(rhs),
+    answer: outer ? 'x ' + less + ' ' + low + ' eller x ' + greater + ' ' + high : low + ' ' + less + ' x ' + less + ' ' + high,
+    steps: [
+      'Tänk på ' + binomial(h) + ' som avståndet med tecken från ' + number(h) + '. Avståndet utan tecken är alltid positivt eller noll.',
+      'Kvadraten är ' + number(rhs) + ' när avståndet är ' + distance + '. Gränserna är därför ' + low + ' och ' + high + '.',
+      (outer ? 'Större avstånd ger värden utanför gränserna.' : 'Mindre avstånd ger värden mellan gränserna.') +
+        (inclusive ? ' Likhet är tillåten, så båda gränserna ingår.' : ' Olikheten är strikt, så gränserna ingår inte.'),
+    ],
+  };
+}
+
+function midpoint(x1, x2, y) {
+  const h = (x1 + x2) / 2;
+  return {
+    prompt: 'En parabel går genom punkterna (' + number(x1) + '; ' + number(y) + ') och (' + number(x2) + '; ' + number(y) + '). Funktionen har exakt ett nollställe. Vilket?',
+    answer: 'x = ' + number(h),
+    steps: [
+      'Punkterna har samma y-värde. De ligger därför lika långt från symmetrilinjen.',
+      'Ta medelvärdet av x-koordinaterna. (' + number(x1) + ' + (' + number(x2) + '))/2 = ' + number(h) + '.',
+      'När parabeln bara har ett nollställe nuddar den x-axeln i vändpunkten. Nollstället ligger därför på symmetrilinjen.',
+    ],
+    answerGraph: { a: y / (x1 - h) ** 2, h, k: 0, axis: true, marks: [[x1, y], [x2, y], [h, 0]] },
+  };
+}
+
+function matchGraph(a, h, k, correct) {
+  const variants = [[-a, h, k], [a, h + 2, k], [a, h, k - 3], [a * 2, h, k]];
+  variants.splice(correct, 0, [a, h, k]);
+  const options = variants.map(([scale, vertex, height]) =>
+    'f(x) = ' + poly(scale, -2 * scale * vertex, scale * vertex ** 2 + height));
+  const at = h === 0 ? 2 : 0;
+  const y = a * (at - h) ** 2 + k;
+  return {
+    prompt: 'Vilken funktion beskriver grafen?', options,
+    answer: 'Alternativ ' + 'ABCDE'[correct] + ' · ' + options[correct],
+    steps: [
+      'Parabeln öppnar ' + (a > 0 ? 'uppåt' : 'nedåt') + '. Koefficienten framför x² måste vara ' + (a > 0 ? 'positiv' : 'negativ') + '.',
+      'Vändpunkten är (' + number(h) + '; ' + number(k) + '). Skriv då funktionen som f(x) = a · ' + square(h) +
+        (k < 0 ? ' − ' + number(-k) : ' + ' + number(k)) + '.',
+      'Läs av den andra markerade punkten (' + number(at) + '; ' + number(y) + '). Sätt in koordinaterna. Då får du a · ' +
+        number((at - h) ** 2) + ' = ' + number(y - k) + ' och a = ' + number(a) + '.',
+      'Multiplicera ut kvadraten och förenkla. Då får du ' + options[correct] + '.',
+    ],
+    graph: { a, h, k, marks: [[h, k], [at, y]] },
+  };
+}
+
+const questions = questionGroups.flatMap(({ topic, make, rows }) =>
+  rows.map(([id, ...values]) => ({ id, topic, ...make(...values) })));
+
+if (typeof module !== 'undefined') module.exports = { questions, questionGroups };
+
+// Exakt parabel som kvadratisk Bézierkurva. Kontrollpunkten ligger på
+// tangenten vid den vänstra ändpunkten och mitt emellan ändpunkterna i x-led.
+function graphGeometry({ a, h, k, marks }) {
+  const xValues = [0, h, ...marks.map(([x]) => x)];
+  const half = Math.max(2, Math.ceil(Math.max(...xValues.map(x => Math.abs(x - h))) + 0.6));
+  const minX = Math.floor(h - half);
+  const maxX = Math.ceil(h + half);
+  const f = x => a * (x - h) ** 2 + k;
+  const edge = Math.abs(a) * Math.max(h - minX, maxX - h) ** 2;
+  const visible = Math.max(4, Math.abs(k), ...marks.map(([, y]) => Math.abs(y)), edge * 0.67);
+  const minY = Math.floor(Math.min(0, k, ...marks.map(([, y]) => y), k - (a < 0 ? visible : 0)) - 1);
+  const maxY = Math.ceil(Math.max(0, k, ...marks.map(([, y]) => y), k + (a > 0 ? visible : 0)) + 1);
+  const bounds = { left: 36, right: 324, top: 20, bottom: 209 };
+  const px = x => bounds.left + (x - minX) * (bounds.right - bounds.left) / (maxX - minX);
+  const py = y => bounds.bottom - (y - minY) * (bounds.bottom - bounds.top) / (maxY - minY);
+  const midX = (minX + maxX) / 2;
+  return {
+    minX, maxX, minY, maxY, bounds, px, py,
+    curve: [[minX, f(minX)], [midX, f(minX) + 2 * a * (minX - h) * (midX - minX)], [maxX, f(maxX)]],
+  };
+}
+
+function tickStep(range, target) {
+  const rough = range / target;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  return Math.max(1, [1, 2, 5, 10].find(step => step * magnitude >= rough) * magnitude);
+}
+
+function graphMarkup(spec, id) {
+  const { minX, maxX, minY, maxY, bounds: { left, right, top, bottom }, px, py, curve } = graphGeometry(spec);
+  const xStep = tickStep(maxX - minX, 10);
+  const yStep = tickStep(maxY - minY, 8);
+  const originX = px(0);
+  const originY = py(0);
+  const lines = [];
+  for (let x = Math.ceil(minX / xStep) * xStep; x <= maxX; x += xStep) {
+    if (x === 0) continue;
+    lines.push(`<path class="grid-line" d="M ${px(x)} ${top} V ${bottom}"/><text x="${px(x)}" y="${bottom + 15}" text-anchor="middle">${number(x)}</text>`);
+  }
+  for (let y = Math.ceil(minY / yStep) * yStep; y <= maxY; y += yStep) {
+    if (y === 0) continue;
+    lines.push(`<path class="grid-line" d="M ${left} ${py(y)} H ${right}"/><text x="${left - 7}" y="${py(y) + 4}" text-anchor="end">${number(y)}</text>`);
+  }
+  const point = ([x, y]) => px(x) + ' ' + py(y);
+  const description = 'Parabeln öppnar ' + (spec.a > 0 ? 'uppåt' : 'nedåt') + '. Markerade punkter är ' +
+    spec.marks.map(([x, y]) => 'x ' + number(x) + ', y ' + number(y)).join(' och ') + '.' +
+    (spec.axis ? ' Symmetrilinjen är x = ' + number(spec.h) + '.' : '');
+  return `<figure class="plot">
+    <svg viewBox="0 0 360 236" role="img" aria-labelledby="${id}-title ${id}-desc">
+      <title id="${id}-title">Parabel i koordinatsystem</title><desc id="${id}-desc">${description}</desc>
+      <defs><clipPath id="${id}-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>
+      ${lines.join('')}
+      <path class="plot-axis" d="M ${left} ${originY} H ${right} m -5 -4 l 5 4 -5 4 M ${originX} ${bottom} V ${top} m -4 5 l 4 -5 4 5"/>
+      <text x="${right + 10}" y="${originY + 4}">x</text><text x="${originX + 6}" y="${top - 5}">y</text>
+      <text x="${left - 7}" y="${originY + 4}" text-anchor="end">0</text>
+      <text x="${originX}" y="${bottom + 15}" text-anchor="middle">0</text>
+      <g clip-path="url(#${id}-clip)">
+        ${spec.axis ? `<path class="symmetry-axis" d="M ${px(spec.h)} ${top} V ${bottom}"/>` : ''}
+        <path class="parabola" d="M ${point(curve[0])} Q ${point(curve[1])} ${point(curve[2])}"/>
+        ${spec.marks.map(([x, y]) => `<circle class="plot-dot" cx="${px(x)}" cy="${py(y)}" r="4.5"/>`).join('')}
+      </g>
+    </svg>
+    ${spec.axis
+      ? `<figcaption>Streckad linje · x = ${number(spec.h)}</figcaption>`
+      : `<figcaption>Markerade punkter · ${spec.marks.map(([x, y]) => '(' + number(x) + '; ' + number(y) + ')').join(' och ')}</figcaption>`}
+  </figure>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { graphGeometry };
+
+(() => {
+  const key = 'otis-matte-v1';
+  const byId = new Map(questions.map(question => [question.id, question]));
+  const view = document.querySelector('#view');
+  const status = document.querySelector('#status');
+  const storageNote = document.querySelector('#storage-note');
+  const holdTime = 3000;
+  let hold;
+  let revealed = false;
+
+  function storageWarning() {
+    storageNote.textContent = 'Webbläsaren kan inte spara här. Framstegen finns kvar medan sidan är öppen.';
+    storageNote.hidden = false;
+  }
+
+  function record(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function validExam(exam) {
+    return record(exam) && Array.isArray(exam.ids) && exam.ids.length > 0 &&
+      new Set(exam.ids).size === exam.ids.length && exam.ids.every(id => byId.has(id)) &&
+      Number.isInteger(exam.index) && exam.index >= 0 && exam.index < exam.ids.length &&
+      typeof exam.finished === 'boolean' && record(exam.notes) && record(exam.ratings);
+  }
+
+  function load() {
+    const initial = { mode: 'practice', practiceId: questions[0].id, repeatId: null, ratings: {}, days: [], exam: null };
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return initial;
+      const saved = JSON.parse(raw);
+      if (!record(saved)) return initial;
+      const validRatings = Object.entries(record(saved.ratings) ? saved.ratings : {})
+        .filter(([id, value]) => byId.has(id) && record(value));
+      return {
+        ...initial,
+        mode: ['practice', 'repeat', 'exam'].includes(saved.mode) ? saved.mode : initial.mode,
+        practiceId: byId.has(saved.practiceId) ? saved.practiceId : initial.practiceId,
+        repeatId: byId.has(saved.repeatId) ? saved.repeatId : initial.repeatId,
+        ratings: Object.fromEntries(validRatings),
+        days: Array.isArray(saved.days) ? saved.days.filter(value => typeof value === 'string') : initial.days,
+        exam: validExam(saved.exam) ? saved.exam : initial.exam,
+      };
+    } catch {
+      storageWarning();
+    }
+    return initial;
+  }
+
+  const state = load();
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      storageWarning();
+    }
+  }
+
+  function day(offset = 0) {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
+  }
+
+  function currentStreak() {
+    const days = new Set(state.days);
+    let offset = days.has(day()) ? 0 : -1;
+    let count = 0;
+    while (days.has(day(offset--))) count++;
+    return count;
+  }
+
+  function repeatCards() {
+    return questions.filter(({ id }) => state.ratings[id]?.latest === 'again');
+  }
+
+  function mark(id, result) {
+    const rating = state.ratings[id] ??= {};
+    if (result === 'known') {
+      rating.cleared = true;
+      if (rating.latest === 'again') rating.recovered = true;
+    }
+    rating.latest = result;
+    if (!state.days.includes(day())) state.days.push(day());
+  }
+
+  function refreshStats() {
+    const ratings = questions.map(({ id }) => state.ratings[id]).filter(Boolean);
+    const xp = ratings.reduce((total, entry) => total + (entry.cleared ? 10 : 0) + (entry.recovered ? 5 : 0), 0);
+    document.querySelector('#level-stat').textContent = 1 + Math.floor(xp / 50);
+    document.querySelector('#xp-stat').textContent = xp;
+    document.querySelector('#streak-stat').textContent = currentStreak();
+    document.querySelector('#repeat-count').textContent = repeatCards().length;
+    document.querySelector('#mastered-stat').textContent = ratings.filter(entry => entry.latest === 'known').length +
+      ' av ' + questions.length + ' klarade';
+    document.querySelector('#level-next').textContent = (50 - xp % 50) + ' XP till nästa nivå';
+  }
+
+  function shuffled(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function startExam() {
+    // Ta ett kort per moment först så att ett pass täcker hela bankens bredd.
+    const groups = [...new Set(questions.map(question => question.topic))];
+    const sample = groups.map(topic => shuffled(questions.filter(question => question.topic === topic))[0].id);
+    const extra = shuffled(questions.filter(question => !sample.includes(question.id))).map(question => question.id);
+    state.exam = { ids: shuffled(sample.concat(extra).slice(0, 10)), index: 0, finished: false, notes: {}, ratings: {} };
+    update(true);
+  }
+
+  function questionBody(card) {
+    return `<h2 id="card-title" tabindex="-1">${card.prompt}</h2>
+      ${card.equation ? `<p class="equation">${card.equation}</p>` : ''}
+      ${card.graph ? graphMarkup(card.graph, card.id + '-question') : ''}
+      ${card.options ? `<ol class="options" type="A">${card.options.map(option => `<li>${option}</li>`).join('')}</ol>` : ''}`;
+  }
+
+  function answerBody(card) {
+    return `<p class="equation answer">${card.answer}</p>
+      ${card.answerGraph ? graphMarkup(card.answerGraph, card.id + '-answer') : ''}
+      <ol class="steps">${card.steps.map(step => `<li>${step}</li>`).join('')}</ol>`;
+  }
+
+  function progress(label, index, length) {
+    return `<div class="card-progress"><span>${label}</span><span>${index + 1} / ${length}</span></div>
+      <progress value="${index + 1}" max="${length}" aria-label="Kort ${index + 1} av ${length}"></progress>`;
+  }
+
+  function empty(title, body, actions) {
+    return `<section class="card empty"><h2 id="card-title" tabindex="-1">${title}</h2><p>${body}</p>
+      <div class="actions">${actions}</div></section>`;
+  }
+
+  function study() {
+    const repeat = state.mode === 'repeat';
+    const list = repeat ? repeatCards() : questions;
+    if (!list.length) {
+      return { markup: empty('Repetitionslistan är tom', 'Kort du markerar med Öva igen dyker upp här.',
+        '<button class="primary" data-mode="practice">Till övningskorten</button>') };
+    }
+    const field = repeat ? 'repeatId' : 'practiceId';
+    const index = Math.max(0, list.findIndex(card => card.id === state[field]));
+    const card = list[index];
+    const controls = revealed
+      ? '<button data-rate="again">Öva igen</button><button class="primary" data-rate="known">Jag klarade den</button>'
+      : `<button id="hold" class="primary hold" type="button" aria-describedby="hold-hint">
+          <span class="hold-fill" aria-hidden="true"></span><span class="hold-label" aria-hidden="true">Håll i 3 sekunder</span>
+          <span class="visually-hidden">Håll inne för att visa facit</span></button>`;
+    return { list, index, field, card, markup: `
+      ${progress(repeat ? 'Repetition' : 'Övningskort', index, list.length)}
+      <article class="card ${revealed ? 'revealed' : 'question'}" aria-labelledby="card-title">
+        <p class="topic">${card.topic}</p>
+        ${revealed ? `<h2 id="card-title" tabindex="-1">Facit</h2>${answerBody(card)}` : questionBody(card)}
+      </article>
+      <div class="actions">${controls}</div>
+      ${revealed ? '' : '<p id="hold-hint" class="hold-hint">Lös uppgiften först. Håll sedan inne knappen, mellanslag eller Enter.</p>'}
+      <div class="pager">
+        <button data-move="-1" ${list.length < 2 ? 'disabled' : ''}>Föregående</button>
+        ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
+        <button data-move="1" ${list.length < 2 ? 'disabled' : ''}>Nästa</button>
+      </div>` };
+  }
+
+  function examView() {
+    const exam = state.exam;
+    if (!exam) return empty('Dags för ett provpass?', 'Du får 10 slumpade uppgifter. Skriv svar på papper eller här. Facit öppnas när du lämnar in.',
+      '<button class="primary" data-start>Starta provpass</button>');
+    if (exam.finished) {
+      const results = Object.values(exam.ratings);
+      const scored = results.filter(result => result === 'known').length;
+      return `<section class="card results"><p class="topic">Provet är inlämnat</p>
+        <h2 id="card-title" tabindex="-1">Rätta ditt provpass</h2>
+        <p id="exam-score" role="status">${examScore(scored, results.length, exam.ids.length)}</p>
+        ${exam.ids.map((id, i) => {
+          const card = byId.get(id);
+          return `<details class="review">
+            <summary>${i + 1}. ${card.topic}<span class="review-rating" data-result="${id}">${ratingLabel(exam.ratings[id])}</span></summary>
+            <div class="review-body"><p>${card.prompt}</p>
+            ${card.equation ? `<p class="equation">${card.equation}</p>` : ''}
+            ${card.graph ? graphMarkup(card.graph, id + '-review') : ''}
+            ${card.options ? `<ol class="options" type="A">${card.options.map(option => `<li>${option}</li>`).join('')}</ol>` : ''}
+            <p class="my-answer" data-note="${id}"></p>${answerBody(card)}
+            <div class="actions"><button data-grade="${id}" data-value="again" aria-pressed="${exam.ratings[id] === 'again'}">Öva igen</button>
+            <button data-grade="${id}" data-value="known" aria-pressed="${exam.ratings[id] === 'known'}">Jag klarade den</button></div></div></details>`;
+        }).join('')}
+        <div class="actions"><button class="primary" data-start>Nytt provpass</button></div></section>`;
+    }
+    const card = byId.get(exam.ids[exam.index]);
+    return `${progress('Provpass', exam.index, exam.ids.length)}
+      <article class="card question" aria-labelledby="card-title">
+        ${questionBody(card)}
+        <label for="exam-note">Mitt svar <span>(valfritt)</span></label>
+        <textarea id="exam-note" rows="2" maxlength="1600" placeholder="Skriv ditt svar här om du vill"></textarea>
+      </article>
+      <div class="pager">
+        <button data-move="-1" ${exam.index === 0 ? 'disabled' : ''}>Föregående</button>
+        <button data-finish>Lämna in</button>
+        <button data-move="1" ${exam.index === exam.ids.length - 1 ? 'disabled' : ''}>Nästa</button>
+      </div>`;
+  }
+
+  function examScore(scored, rated, count) {
+    return scored + ' rätt · ' + rated + ' av ' + count + ' självbedömda';
+  }
+
+  function ratingLabel(rating) {
+    return { again: 'Repetera', known: 'Klar' }[rating] || '';
+  }
+
+  function render(focus = false) {
+    stopHold();
+    document.querySelectorAll('.modes button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode));
+    });
+    view.innerHTML = state.mode === 'exam' ? examView() : study().markup;
+    const note = view.querySelector('#exam-note');
+    if (note) note.value = state.exam.notes[state.exam.ids[state.exam.index]] ?? '';
+    view.querySelectorAll('[data-note]').forEach(element => {
+      const storedNote = state.exam.notes[element.dataset.note];
+      const value = typeof storedNote === 'string' ? storedNote.trim() : '';
+      element.textContent = value ? 'Ditt svar: ' + value : 'Inget svar sparat här.';
+    });
+    refreshStats();
+    if (focus) view.querySelector('#card-title')?.focus();
+  }
+
+  function update(focus) {
+    save();
+    render(focus);
+  }
+
+  function move(amount) {
+    revealed = false;
+    if (state.mode === 'exam') {
+      const exam = state.exam;
+      exam.index = Math.min(exam.ids.length - 1, Math.max(0, exam.index + amount));
+    } else {
+      const { list, index, field } = study();
+      state[field] = list[(index + amount + list.length) % list.length].id;
+    }
+    update(true);
+  }
+
+  function rate(result) {
+    const { card, list, index, field } = study();
+    mark(card.id, result);
+    state[field] = list[(index + 1) % list.length].id;
+    revealed = false;
+    update(true);
+    status.textContent = result === 'known' ? 'Markerad som klar.' : 'Tillagd för repetition.';
+  }
+
+  function gradeExam(id, result) {
+    const { ids, ratings } = state.exam;
+    if (ratings[id] === result) return;
+    ratings[id] = result;
+    mark(id, result);
+    save();
+    refreshStats();
+    document.querySelector('#exam-score').textContent =
+      examScore(Object.values(ratings).filter(value => value === 'known').length, Object.keys(ratings).length, ids.length);
+    view.querySelector('[data-result="' + id + '"]').textContent = ratingLabel(result);
+    view.querySelectorAll('[data-grade="' + id + '"]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.value === result));
+    });
+  }
+
+  function stopHold() {
+    if (!hold) return;
+    clearTimeout(hold.timer);
+    cancelAnimationFrame(hold.frame);
+    hold.button.querySelector('.hold-fill').style.transform = '';
+    hold.button.querySelector('.hold-label').textContent = 'Håll i 3 sekunder';
+    hold = undefined;
+  }
+
+  function beginHold(button, input) {
+    if (hold) return;
+    const start = performance.now();
+    const label = button.querySelector('.hold-label');
+    const fill = button.querySelector('.hold-fill');
+    label.textContent = 'Fortsätt hålla · 3 s';
+    function paint(now) {
+      const elapsed = now - start;
+      fill.style.transform = 'scaleX(' + Math.min(elapsed / holdTime, 1) + ')';
+      label.textContent = 'Fortsätt hålla · ' + Math.max(1, Math.ceil((holdTime - elapsed) / 1000)) + ' s';
+      hold.frame = requestAnimationFrame(paint);
+    }
+    hold = { button, input, frame: requestAnimationFrame(paint), timer: setTimeout(() => {
+      stopHold();
+      revealed = true;
+      render(true);
+    }, holdTime) };
+  }
+
+  document.querySelector('main').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    const { mode, start, move: amount, finish, rate: result, grade, value, question } = button.dataset;
+    if (mode && mode !== state.mode) {
+      state.mode = mode;
+      revealed = false;
+      update(true);
+    } else if (start !== undefined) startExam();
+    else if (amount) move(Number(amount));
+    else if (finish !== undefined) {
+      if (window.confirm('Lämna in provpasset och öppna facit?')) {
+        state.exam.finished = true;
+        update(true);
+      }
+    } else if (result) rate(result);
+    else if (grade) gradeExam(grade, value);
+    else if (question !== undefined) {
+      revealed = false;
+      render(true);
+    } else if (button.id === 'hold' && event.detail === 0) {
+      // Hjälpmedel kan aktivera en knapp utan separata ned-/upphändelser.
+      if (hold) stopHold();
+      else beginHold(button, 'assistive');
+    }
+  });
+
+  view.addEventListener('input', event => {
+    if (event.target.id !== 'exam-note') return;
+    const { ids, index, notes } = state.exam;
+    notes[ids[index]] = event.target.value;
+    save();
+  });
+
+  view.addEventListener('pointerdown', event => {
+    const button = event.target.closest('#hold');
+    if (!button || event.button !== 0 || !event.isPrimary || hold) return;
+    button.setPointerCapture(event.pointerId);
+    beginHold(button, event.pointerId);
+  });
+
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    view.addEventListener(name, event => {
+      if (hold?.input === event.pointerId) stopHold();
+    });
+  }
+
+  view.addEventListener('contextmenu', event => {
+    if (event.target.closest('#hold')) event.preventDefault();
+  });
+
+  view.addEventListener('keydown', event => {
+    if (event.target.id !== 'hold' || ![' ', 'Enter'].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) beginHold(event.target, event.code);
+  });
+  document.addEventListener('keyup', event => {
+    if (hold?.input !== event.code) return;
+    event.preventDefault();
+    stopHold();
+  });
+  view.addEventListener('focusout', event => {
+    if (event.target === hold?.button) stopHold();
+  });
+  window.addEventListener('blur', stopHold);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopHold();
+    else refreshStats();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
