@@ -1,6 +1,6 @@
 // Exakt parabel som kvadratisk Bézierkurva. Kontrollpunkten ligger på
 // tangenten vid den vänstra ändpunkten och mitt emellan ändpunkterna i x-led.
-function graphGeometry({ a, h, k, marks }) {
+function graphGeometry({ a, h, k, marks, referenceY }) {
   const xValues = [0, h, ...marks.map(([x]) => x)];
   const half = Math.max(2, Math.ceil(Math.max(...xValues.map(x => Math.abs(x - h))) + 0.6));
   const minX = Math.floor(h - half);
@@ -8,8 +8,9 @@ function graphGeometry({ a, h, k, marks }) {
   const f = x => a * (x - h) ** 2 + k;
   const edge = Math.abs(a) * Math.max(h - minX, maxX - h) ** 2;
   const visible = Math.max(4, Math.abs(k), ...marks.map(([, y]) => Math.abs(y)), edge * 0.67);
-  const minY = Math.floor(Math.min(0, k, ...marks.map(([, y]) => y), k - (a < 0 ? visible : 0)) - 1);
-  const maxY = Math.ceil(Math.max(0, k, ...marks.map(([, y]) => y), k + (a > 0 ? visible : 0)) + 1);
+  const yValues = [0, k, referenceY ?? 0, ...marks.map(([, y]) => y)];
+  const minY = Math.floor(Math.min(...yValues, k - (a < 0 ? visible : 0)) - 1);
+  const maxY = Math.ceil(Math.max(...yValues, k + (a > 0 ? visible : 0)) + 1);
   const bounds = { left: 36, right: 324, top: 20, bottom: 209 };
   const px = x => bounds.left + (x - minX) * (bounds.right - bounds.left) / (maxX - minX);
   const py = y => bounds.bottom - (y - minY) * (bounds.bottom - bounds.top) / (maxY - minY);
@@ -42,9 +43,13 @@ function graphMarkup(spec, id) {
     lines.push(`<path class="grid-line" d="M ${left} ${py(y)} H ${right}"/><text x="${left - 7}" y="${py(y) + 4}" text-anchor="end">${number(y)}</text>`);
   }
   const point = ([x, y]) => px(x) + ' ' + py(y);
+  const hasReference = spec.referenceY !== undefined;
+  const dashedLine = spec.axis ? 'x = ' + number(spec.h) : hasReference ? 'y = ' + number(spec.referenceY) : '';
+  const coordinates = spec.marks.map(([x, y]) => '(' + number(x) + '; ' + number(y) + ')').join(' och ');
+  const caption = dashedLine ? 'Streckad linje · ' + dashedLine : spec.hideCoordinates ? '' : 'Markerade punkter · ' + coordinates;
   const description = 'Parabeln öppnar ' + (spec.a > 0 ? 'uppåt' : 'nedåt') + '. Markerade punkter är ' +
     spec.marks.map(([x, y]) => 'x ' + number(x) + ', y ' + number(y)).join(' och ') + '.' +
-    (spec.axis ? ' Symmetrilinjen är x = ' + number(spec.h) + '.' : '');
+    (dashedLine ? ' Streckad linje vid ' + dashedLine + '.' : '');
   return `<figure class="plot">
     <svg viewBox="0 0 360 236" role="img" aria-labelledby="${id}-title ${id}-desc">
       <title id="${id}-title">Parabel i koordinatsystem</title><desc id="${id}-desc">${description}</desc>
@@ -56,13 +61,12 @@ function graphMarkup(spec, id) {
       <text x="${originX}" y="${bottom + 15}" text-anchor="middle">0</text>
       <g clip-path="url(#${id}-clip)">
         ${spec.axis ? `<path class="symmetry-axis" d="M ${px(spec.h)} ${top} V ${bottom}"/>` : ''}
+        ${hasReference ? `<path class="reference-line" d="M ${left} ${py(spec.referenceY)} H ${right}"/>` : ''}
         <path class="parabola" d="M ${point(curve[0])} Q ${point(curve[1])} ${point(curve[2])}"/>
         ${spec.marks.map(([x, y]) => `<circle class="plot-dot" cx="${px(x)}" cy="${py(y)}" r="4.5"/>`).join('')}
       </g>
     </svg>
-    ${spec.axis
-      ? `<figcaption>Streckad linje · x = ${number(spec.h)}</figcaption>`
-      : `<figcaption>Markerade punkter · ${spec.marks.map(([x, y]) => '(' + number(x) + '; ' + number(y) + ')').join(' och ')}</figcaption>`}
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
   </figure>`;
 }
 

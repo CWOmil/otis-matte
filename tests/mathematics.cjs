@@ -54,38 +54,71 @@ const checks = {
     const delta = (b-d)**2 - 4*a*(c-e);
     checkRoots(q.answer, Math.sign(delta) + 1, x => polynomial(q.equation.split(' = ')[0], x) - polynomial(q.equation.split(' = ')[1], x));
   },
-  s([r, h, direction], q) {
-    const [other] = roots(q.answer);
-    near(r - h, h - other);
-    for (const x of [r, other]) near(graphAt(q.answerGraph, x), 0);
-    assert.equal(Math.sign(q.answerGraph.a), direction);
+  s([r, h, direction, task], q) {
+    const graph = q.graph ?? q.answerGraph;
+    const mirrored = 2 * h - r;
+    for (const x of [r, mirrored]) near(graphAt(graph, x), 0);
+    assert.equal(Math.sign(graph.a), direction);
+    if (task === 'roots') {
+      checkRoots(q.answer, 2, x => graphAt(graph, x));
+    } else if (task === 'axis') {
+      const [axis] = roots(q.answer);
+      near(axis, (r + mirrored) / 2);
+      near(q.answerGraph.h, axis);
+    } else if (task === 'turning') {
+      const [kind, vertex] = q.answer.split(' vid x = ');
+      assert.equal(kind, direction < 0 ? 'Maximipunkt' : 'Minimipunkt');
+      near(numeric(vertex), graph.h);
+      assert.deepEqual(graph.marks, [[graph.h, graph.k]]);
+    } else {
+      const [other] = roots(q.answer);
+      near(other, mirrored);
+    }
   },
-  o([h, rhs, op], q) {
+  o([h, rhs, op, useGraph], q) {
     const bounds = q.answer.split(/x [<≤] | eller x [>≥] | [<≤] x [<≤] /g).filter(Boolean).map(numeric);
     near(bounds[0], h - Math.sqrt(rhs));
     near(bounds[1], h + Math.sqrt(rhs));
     assert.equal(q.answer.includes(' eller '), ['>', '≥'].includes(op));
     assert.equal(/[≤≥]/.test(q.answer), ['≤', '≥'].includes(op));
+    if (useGraph) {
+      assert.equal(q.graph.referenceY, rhs);
+      for (const x of bounds) near(graphAt(q.graph, x), rhs);
+      assert.ok(graphAt(q.graph, (bounds[0] + bounds[1]) / 2) < rhs);
+      for (const x of [bounds[0] - 1, bounds[1] + 1]) assert.ok(graphAt(q.graph, x) > rhs);
+    }
   },
-  m([x1, x2, y], q) {
+  m([x1, x2, y, useGraph], q) {
     const [root] = roots(q.answer);
     near(root, x1 + (x2-x1)/2);
     near(graphAt(q.answerGraph, root), 0);
     near(graphAt(q.answerGraph, x1), y);
     near(graphAt(q.answerGraph, x2), y);
+    if (useGraph) {
+      near(q.graph.k, 0);
+      assert.deepEqual(q.graph.marks, [[x1, y], [x2, y]]);
+    }
   },
   g([a, h, k, correct], q) {
-    assert.equal(q.answer, 'Alternativ ' + 'ABCDE'[correct] + ' · ' + q.options[correct]);
     const samples = [-3, 0, 3];
+    const matchesGraph = option => samples.every(x => Math.abs(polynomial(option, x) - graphAt(q.graph, x)) < 1e-8);
+    if (correct === undefined) {
+      assert.equal(q.options, undefined);
+      assert.ok(matchesGraph(q.answer));
+      return;
+    }
+    assert.equal(q.answer, 'Alternativ ' + 'ABCDE'[correct] + ' · ' + q.options[correct]);
     assert.equal(count(q.options), 5);
-    const matches = q.options.filter(option => samples.every(x => Math.abs(polynomial(option, x) - graphAt(q.graph, x)) < 1e-8));
-    assert.deepEqual(matches, [q.options[correct]]);
+    assert.deepEqual(q.options.filter(matchesGraph), [q.options[correct]]);
   },
 };
 assert.equal(questions.length, 50);
 assert.deepEqual(questionGroups.map(group => group.rows.length), [6, 6, 5, 5, 8, 5, 5, 5, 5]);
 assert.equal(count(questions.map(q => q.id)), 50);
-assert.equal(count(questions.map(q => JSON.stringify([q.prompt, q.equation, q.options]))), 50);
+assert.equal(count(questions.map(q => JSON.stringify([q.prompt, q.equation, q.options, q.graph]))), 50);
+assert.equal(questions.filter(q => q.graph).length, 12);
+assert.equal(questions.filter(q => q.graph && q.options).length, 3);
+assert.equal(questions.filter(q => q.answerGraph).length, 12);
 for (const {rows} of questionGroups) {
   for (const [id, ...row] of rows) {
     const q = questions.find(q => q.id === id);
@@ -93,6 +126,9 @@ for (const {rows} of questionGroups) {
     for (const graph of [q.graph, q.answerGraph].filter(Boolean)) {
       for (const [x, y] of graph.marks) near(graphAt(graph, x), y);
       const { px, py, curve, bounds } = graphGeometry(graph);
+      if (graph.referenceY !== undefined) {
+        assert.ok(py(graph.referenceY) > bounds.top && py(graph.referenceY) < bounds.bottom);
+      }
       for (const [x, y] of graph.marks) {
         assert.ok(px(x) > bounds.left && px(x) < bounds.right);
         assert.ok(py(y) > bounds.top && py(y) < bounds.bottom);
@@ -106,4 +142,4 @@ for (const {rows} of questionGroups) {
     }
   }
 }
-console.log('Separately verified all 50 printed answers across nine types, all 15 graph models, marker coordinates, and unique option per graph.');
+console.log('Verifierade 50 facit, 12 frågediagram, 12 facitdiagram, markeringar och unika rätta flervalsalternativ.');

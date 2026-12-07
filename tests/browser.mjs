@@ -25,11 +25,43 @@ const state = page => page.evaluate(() => JSON.parse(localStorage.getItem('otis-
 const nothingOverflows = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const hold = page => page.locator('#hold');
 
+async function checkPager(page, actionLabel, rowSelector, screenshotName) {
+  const previous = page.getByRole('button', { name: 'Föregående', exact: true });
+  const next = page.getByRole('button', { name: 'Nästa', exact: true });
+  const action = page.getByRole('button', { name: actionLabel, exact: true });
+  const actionRow = page.locator(rowSelector);
+  assert.equal(await actionRow.getByRole('button', { name: actionLabel, exact: true }).count(), 1);
+  assert.equal(await page.locator('.pager button').count(), 2);
+  for (const width of [320, 360, 375, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [left, right, actionBox] = await Promise.all([previous.boundingBox(), next.boundingBox(), action.boundingBox()]);
+    assert.ok(await nothingOverflows(page), 'Horisontell överrullning vid ' + width + ' px');
+    assert.equal(left.y, right.y, 'Navigationsknapparna ska ligga på samma rad');
+    assert.ok(Math.abs(left.width - right.width) < 1, 'Navigationsknapparna ska vara lika breda');
+    assert.ok(actionBox.y + actionBox.height <= left.y, actionLabel + ' ska ligga ovanför navigationsknapparna');
+    for (const button of [previous, next, action]) {
+      const textLines = await button.evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().length;
+      });
+      assert.equal(textLines, 1, (await button.innerText()) + ' ska rymmas på en rad vid ' + width + ' px');
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (process.env.OTIS_LAYOUT_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.OTIS_LAYOUT_SCREENSHOTS + '/' + screenshotName, fullPage: true });
+  }
+}
+
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = watch(await context.newPage());
   await page.goto(local);
   assert.equal(await heading(page), questions[0].prompt);
+  assert.equal(await page.locator('header #mastered-stat').textContent(), '0/50');
+  assert.equal(await page.locator('header #level-next').getAttribute('aria-label'), '50 XP till nästa nivå');
+  assert.equal(await page.locator('footer').count(), 0);
   assert.equal(await page.locator('.equation').textContent(), questions[0].equation);
 
   // Ett kort tryck och ett avbrutet långt tryck måste lämna frågan öppen.
@@ -49,18 +81,7 @@ try {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   assert.equal(await page.locator('.answer').textContent(), questions[0].answer);
 
-  // Knappraden efter att facit visats ska få plats på smala telefoner.
-  for (const width of [320, 360, 375, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    assert.ok(await nothingOverflows(page), 'Horisontell överrullning i facit vid ' + width + ' px');
-    const previous = page.getByRole('button', { name: 'Föregående', exact: true });
-    const textLines = await previous.evaluate(button => {
-      const range = document.createRange();
-      range.selectNodeContents(button);
-      return range.getClientRects().length;
-    });
-    assert.equal(textLines, 1, 'Föregående ska rymmas på en rad vid ' + width + ' px');
-  }
+  await checkPager(page, 'Visa uppgiften', '.card-heading', 'facit.png');
 
   await page.getByRole('button', { name: 'Öva igen', exact: true }).click();
   assert.equal(await page.locator('#repeat-count').textContent(), '1');
@@ -80,10 +101,13 @@ try {
   await page.getByRole('button', { name: 'Jag klarade den' }).click();
   assert.equal(await heading(page), 'Repetitionslistan är tom');
   assert.equal(await page.locator('#xp-stat').textContent(), '15');
+  assert.equal(await page.locator('header #mastered-stat').textContent(), '1/50');
+  assert.equal(await page.locator('header #level-next').getAttribute('aria-label'), '35 XP till nästa nivå');
   assert.equal(await page.locator('#repeat-count').textContent(), '0');
 
   await page.getByRole('button', { name: 'Provpass', exact: true }).click();
   await page.getByRole('button', { name: 'Starta provpass' }).click();
+  await checkPager(page, 'Lämna in', '.card-progress', 'provpass.png');
   const firstExam = (await state(page)).exam;
   assert.equal(new Set(firstExam.ids).size, 10);
   assert.equal(new Set(firstExam.ids.map(id => questions.find(q => q.id === id).topic)).size, 9);
@@ -110,10 +134,20 @@ try {
   // Granska alla frågesidor vid den smalaste bredden och även längst ner i banken.
   await page.setViewportSize({ width: 320, height: 740 });
   await page.getByRole('button', { name: 'Öva', exact: true }).click();
+  const visibleGraphs = [];
   for (let i = 0; i < questions.length; i++) {
     assert.ok(await nothingOverflows(page), 'Horisontell överrullning på kort ' + i);
+    if (await page.locator('.plot .parabola').count()) {
+      visibleGraphs.push({
+        choices: await page.locator('.options li').count(),
+        referenceLine: await page.locator('.plot .reference-line').count(),
+      });
+    }
     await page.getByRole('button', { name: 'Nästa', exact: true }).click();
   }
+  assert.equal(visibleGraphs.length, 12);
+  assert.equal(visibleGraphs.filter(graph => graph.choices === 5).length, 3);
+  assert.equal(visibleGraphs.filter(graph => graph.referenceLine === 1).length, 2);
   await page.evaluate(() => {
     localStorage.setItem('otis-matte-v1', JSON.stringify({
       exam: null, ratings: {}, mode: 'practice', practiceId: 'g01',
@@ -126,6 +160,21 @@ try {
   assert.equal(await page.locator('.options li').count(), 5);
   assert.ok(await nothingOverflows(page));
   if (process.env.OTIS_SCREENSHOT) await page.screenshot({ path: process.env.OTIS_SCREENSHOT, fullPage: true });
+
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('otis-matte-v1'));
+    localStorage.setItem('otis-matte-v1', JSON.stringify({ ...saved, practiceId: 'o02' }));
+  });
+  await page.reload();
+  assert.equal(await page.locator('.plot .reference-line').count(), 1);
+  assert.equal(await page.locator('.plot figcaption').textContent(), 'Streckad linje · y = 9');
+  assert.equal(await page.locator('.options li').count(), 0);
+  await hold(page).focus();
+  await page.keyboard.down('Space');
+  await page.getByRole('heading', { name: 'Facit' }).waitFor();
+  await page.keyboard.up('Space');
+  assert.equal(await page.locator('.answer').textContent(), '−3 ≤ x ≤ 3');
+  assert.equal(await page.locator('.plot .reference-line').count(), 1);
 
   await page.evaluate(() => {
     const current = new Date();

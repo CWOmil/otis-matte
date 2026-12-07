@@ -94,8 +94,11 @@
     document.querySelector('#streak-stat').textContent = currentStreak();
     document.querySelector('#repeat-count').textContent = repeatCards().length;
     document.querySelector('#mastered-stat').textContent = ratings.filter(entry => entry.latest === 'known').length +
-      ' av ' + questions.length + ' klarade';
-    document.querySelector('#level-next').textContent = (50 - xp % 50) + ' XP till nästa nivå';
+      '/' + questions.length;
+    const levelProgress = document.querySelector('#level-next');
+    levelProgress.value = xp % 50;
+    levelProgress.title = (50 - levelProgress.value) + ' XP till nästa nivå';
+    levelProgress.setAttribute('aria-label', levelProgress.title);
   }
 
   function shuffled(items) {
@@ -129,8 +132,8 @@
       <ol class="steps">${card.steps.map(step => `<li>${step}</li>`).join('')}</ol>`;
   }
 
-  function progress(label, index, length) {
-    return `<div class="card-progress"><span>${label}</span><span>${index + 1} / ${length}</span></div>
+  function progress(label, index, length, action = '') {
+    return `<div class="card-progress"><span>${label}</span><span>${index + 1} / ${length}</span>${action}</div>
       <progress value="${index + 1}" max="${length}" aria-label="Kort ${index + 1} av ${length}"></progress>`;
   }
 
@@ -157,14 +160,16 @@
     return { list, index, field, card, markup: `
       ${progress(repeat ? 'Repetition' : 'Övningskort', index, list.length)}
       <article class="card ${revealed ? 'revealed' : 'question'}" aria-labelledby="card-title">
-        <p class="topic">${card.topic}</p>
+        <div class="card-heading">
+          <p class="topic">${card.topic}</p>
+          ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
+        </div>
         ${revealed ? `<h2 id="card-title" tabindex="-1">Facit</h2>${answerBody(card)}` : questionBody(card)}
       </article>
       <div class="actions">${controls}</div>
       ${revealed ? '' : '<p id="hold-hint" class="hold-hint">Lös uppgiften först. Håll sedan inne knappen, mellanslag eller Enter.</p>'}
-      <div class="pager${revealed ? ' pager-with-question' : ''}">
+      <div class="pager">
         <button data-move="-1" ${list.length < 2 ? 'disabled' : ''}>Föregående</button>
-        ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
         <button data-move="1" ${list.length < 2 ? 'disabled' : ''}>Nästa</button>
       </div>` };
   }
@@ -194,7 +199,7 @@
         <div class="actions"><button class="primary" data-start>Nytt provpass</button></div></section>`;
     }
     const card = byId.get(exam.ids[exam.index]);
-    return `${progress('Provpass', exam.index, exam.ids.length)}
+    return `${progress('Provpass', exam.index, exam.ids.length, '<button data-finish>Lämna in</button>')}
       <article class="card question" aria-labelledby="card-title">
         ${questionBody(card)}
         <label for="exam-note">Mitt svar <span>(valfritt)</span></label>
@@ -202,7 +207,6 @@
       </article>
       <div class="pager">
         <button data-move="-1" ${exam.index === 0 ? 'disabled' : ''}>Föregående</button>
-        <button data-finish>Lämna in</button>
         <button data-move="1" ${exam.index === exam.ids.length - 1 ? 'disabled' : ''}>Nästa</button>
       </div>`;
   }

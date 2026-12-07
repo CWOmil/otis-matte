@@ -14,7 +14,7 @@ const questionGroups = [
   ] },
   { topic: 'Okänd parameter', make: parameter, rows: [
     ['p01', 3, 1, 2, 4], ['p02', -2, -1, 3, 9], ['p03', 4, 1, -2, 1],
-    ['p04', 1, 2, 1, 2], ['p05', -3, -2, 2, 16],
+    ['p04', 1, 2, 1, 4], ['p05', -3, -2, 2, 16],
   ] },
   { topic: 'Algebra och pq-formeln', make: pq, rows: [
     ['a01', 2, 5, -7, 3, 9], ['a02', 3, -3, -11, 6, 1], ['a03', 1, 1, -14, 5, -2],
@@ -22,20 +22,20 @@ const questionGroups = [
     ['a07', 1, 4, 2, 2, 7], ['a08', 4, 0, -4, 0, 0],
   ] },
   { topic: 'Nollställen och symmetri', make: symmetry, rows: [
-    ['s01', 2, 6, 1], ['s02', -5, -2, 1], ['s03', 7, 3, -1],
-    ['s04', -6, -2, -1], ['s05', 1, -0.5, 1],
+    ['s01', 2, 6, 1], ['s02', -5, -2, 1, 'roots'], ['s03', 7, 3, -1, 'axis'],
+    ['s04', -6, -2, -1, 'turning'], ['s05', 1, -0.5, 1],
   ] },
   { topic: 'Andragradsolikheter', make: inequality, rows: [
-    ['o01', 0, 5, '>'], ['o02', 0, 9, '≤'], ['o03', 2, 4, '<'],
-    ['o04', -1, 2, '≥'], ['o05', 3, 16, '>'],
+    ['o01', 0, 5, '>'], ['o02', 0, 9, '≤', true], ['o03', 2, 4, '<'],
+    ['o04', -1, 2, '≥'], ['o05', 3, 16, '>', true],
   ] },
   { topic: 'Nollställe från två punkter', make: midpoint, rows: [
-    ['m01', -5, 8, 4], ['m02', -7, -1, -9], ['m03', 1, 7, 9],
+    ['m01', -5, 8, 4], ['m02', -7, -1, -9, true], ['m03', 1, 7, 9, true],
     ['m04', -4, 1, -5], ['m05', -3, 7, 5],
   ] },
-  { topic: 'Grafer och funktioner', make: matchGraph, rows: [
+  { topic: 'Grafer och funktioner', make: functionFromGraph, rows: [
     ['g01', 1, 2, 3, 2], ['g02', -1, -1, 4, 0], ['g03', 1, -2, -1, 3],
-    ['g04', -1, 2, -2, 1], ['g05', 0.5, 0, -2, 4],
+    ['g04', -1, 2, -2], ['g05', 0.5, 0, -2],
   ] },
 ];
 
@@ -170,10 +170,52 @@ function pq(a, b, c, d, e) {
   };
 }
 
-function symmetry(root, h, direction) {
+function symmetry(root, h, direction, task) {
   const other = 2 * h - root;
   const a = direction;
   const k = -a * (root - h) ** 2;
+  const left = Math.min(root, other);
+  const right = Math.max(root, other);
+  const rootMarks = [[left, 0], [right, 0]];
+  const answerGraph = { a, h, k, axis: true, marks: rootMarks };
+  if (task === 'roots') {
+    const graph = { a, h, k, marks: rootMarks };
+    return {
+      prompt: 'Läs av funktionens båda nollställen i grafen.',
+      graph: { ...graph, hideCoordinates: true },
+      answerGraph: graph,
+      answer: two('x', number(left), number(right)),
+      steps: [
+        'Ett nollställe är ett x-värde där y = 0. Sök där parabeln skär x-axeln.',
+        'Läs av x-koordinaten vid varje skärning. Till vänster får du ' + number(left) + ' och till höger ' + number(right) + '.',
+      ],
+    };
+  }
+  if (task === 'axis') {
+    return {
+      prompt: 'Bestäm symmetrilinjens ekvation med hjälp av de två nollställena i grafen.',
+      graph: { a, h, k, marks: rootMarks, hideCoordinates: true },
+      answer: 'x = ' + number(h),
+      steps: [
+        'De markerade skärningarna med x-axeln ligger vid x = ' + number(left) + ' och x = ' + number(right) + '.',
+        'Symmetrilinjen ligger mitt emellan nollställena. Ta medelvärdet av deras x-koordinater och skriv linjen som x = ' + number(h) + '.',
+      ],
+      answerGraph,
+    };
+  }
+  if (task === 'turning') {
+    const kind = a > 0 ? 'Minimipunkt' : 'Maximipunkt';
+    return {
+      prompt: 'Är den markerade vändpunkten en maximi- eller minimipunkt? Vid vilket x-värde ligger den?',
+      graph: { a, h, k, marks: [[h, k]], hideCoordinates: true },
+      answer: kind + ' vid x = ' + number(h),
+      steps: [
+        'Parabeln öppnar ' + (a > 0 ? 'uppåt, så vändpunkten ligger längst ner.' : 'nedåt, så vändpunkten ligger högst upp.'),
+        'Följ rutnätet från den markerade punkten till x-skalan. Punktens x-koordinat är ' + number(h) + '.',
+      ],
+      answerGraph: { a, h, k, axis: true, marks: [[h, k]] },
+    };
+  }
   return {
     prompt: 'En andragradsfunktion har ett nollställe vid x = ' + number(root) + ' och sitt ' +
       (a > 0 ? 'minsta' : 'största') + ' värde vid x = ' + number(h) + '. Bestäm det andra nollstället.',
@@ -183,11 +225,11 @@ function symmetry(root, h, direction) {
       'Det kända nollstället ligger ' + number(Math.abs(root - h)) + ' steg ' + (root < h ? 'till vänster' : 'till höger') + ' om linjen.',
       'Gå lika långt åt andra hållet. Då får du x = ' + number(other) + '.',
     ],
-    answerGraph: { a, h, k, axis: true, marks: [[root, 0], [other, 0]] },
+    answerGraph,
   };
 }
 
-function inequality(h, rhs, op) {
+function inequality(h, rhs, op, useGraph) {
   const outer = op === '>' || op === '≥';
   const inclusive = op === '≥' || op === '≤';
   const distance = radical(rhs);
@@ -196,49 +238,76 @@ function inequality(h, rhs, op) {
   const high = exact ? number(h + Math.sqrt(rhs)) : h === 0 ? distance : number(h) + ' + ' + distance;
   const less = inclusive ? '≤' : '<';
   const greater = inclusive ? '≥' : '>';
+  const answer = outer ? 'x ' + less + ' ' + low + ' eller x ' + greater + ' ' + high : low + ' ' + less + ' x ' + less + ' ' + high;
+  const boundaryRule = inclusive ? 'Likhet är tillåten, så båda gränserna ingår.' : 'Olikheten är strikt, så gränserna ingår inte.';
+  if (useGraph) {
+    const graph = { a: 1, h, k: 0, referenceY: rhs, marks: [[h - Math.sqrt(rhs), rhs], [h + Math.sqrt(rhs), rhs]] };
+    return {
+      prompt: 'Använd grafen. För vilka x gäller f(x) ' + op + ' ' + number(rhs) + '?',
+      graph,
+      answerGraph: graph,
+      answer,
+      steps: [
+        'Läs av var parabeln möter den streckade linjen y = ' + number(rhs) + '. Det sker vid x = ' + low + ' och x = ' + high + '.',
+        outer ? 'Kurvan är ovanför linjen utanför de två gränserna.' : 'Kurvan är nedanför linjen mellan de två gränserna.',
+        boundaryRule,
+      ],
+    };
+  }
   return {
     prompt: 'Bestäm alla x som uppfyller olikheten. Svara exakt.', equation: square(h) + ' ' + op + ' ' + number(rhs),
-    answer: outer ? 'x ' + less + ' ' + low + ' eller x ' + greater + ' ' + high : low + ' ' + less + ' x ' + less + ' ' + high,
+    answer,
     steps: [
       'Tänk på ' + binomial(h) + ' som avståndet med tecken från ' + number(h) + '. Avståndet utan tecken är alltid positivt eller noll.',
       'Kvadraten är ' + number(rhs) + ' när avståndet är ' + distance + '. Gränserna är därför ' + low + ' och ' + high + '.',
       (outer ? 'Större avstånd ger värden utanför gränserna.' : 'Mindre avstånd ger värden mellan gränserna.') +
-        (inclusive ? ' Likhet är tillåten, så båda gränserna ingår.' : ' Olikheten är strikt, så gränserna ingår inte.'),
+        ' ' + boundaryRule,
     ],
   };
 }
 
-function midpoint(x1, x2, y) {
+function midpoint(x1, x2, y, useGraph) {
   const h = (x1 + x2) / 2;
+  const a = y / (x1 - h) ** 2;
+  const marks = [[x1, y], [x2, y]];
   return {
-    prompt: 'En parabel går genom punkterna (' + number(x1) + '; ' + number(y) + ') och (' + number(x2) + '; ' + number(y) + '). Funktionen har exakt ett nollställe. Vilket?',
+    prompt: useGraph
+      ? 'Grafen har ett enda nollställe. Använd de två markerade punkterna för att bestämma nollstället och förklara varför.'
+      : 'En parabel går genom punkterna (' + number(x1) + '; ' + number(y) + ') och (' + number(x2) + '; ' + number(y) + '). Funktionen har exakt ett nollställe. Vilket?',
     answer: 'x = ' + number(h),
     steps: [
       'Punkterna har samma y-värde. De ligger därför lika långt från symmetrilinjen.',
       'Ta medelvärdet av x-koordinaterna. (' + number(x1) + ' + (' + number(x2) + '))/2 = ' + number(h) + '.',
       'När parabeln bara har ett nollställe nuddar den x-axeln i vändpunkten. Nollstället ligger därför på symmetrilinjen.',
     ],
-    answerGraph: { a: y / (x1 - h) ** 2, h, k: 0, axis: true, marks: [[x1, y], [x2, y], [h, 0]] },
+    graph: useGraph ? { a, h, k: 0, marks } : undefined,
+    answerGraph: { a, h, k: 0, axis: true, marks: [...marks, [h, 0]] },
   };
 }
 
-function matchGraph(a, h, k, correct) {
-  const variants = [[-a, h, k], [a, h + 2, k], [a, h, k - 3], [a * 2, h, k]];
-  variants.splice(correct, 0, [a, h, k]);
-  const options = variants.map(([scale, vertex, height]) =>
-    'f(x) = ' + poly(scale, -2 * scale * vertex, scale * vertex ** 2 + height));
+function functionFromGraph(a, h, k, correct) {
+  const formula = ([scale, vertex, height]) =>
+    'f(x) = ' + poly(scale, -2 * scale * vertex, scale * vertex ** 2 + height);
+  const expected = formula([a, h, k]);
+  let options;
+  if (correct !== undefined) {
+    const variants = [[-a, h, k], [a, h + 2, k], [a, h, k - 3], [a * 2, h, k]];
+    variants.splice(correct, 0, [a, h, k]);
+    options = variants.map(formula);
+  }
   const at = h === 0 ? 2 : 0;
   const y = a * (at - h) ** 2 + k;
   return {
-    prompt: 'Vilken funktion beskriver grafen?', options,
-    answer: 'Alternativ ' + 'ABCDE'[correct] + ' · ' + options[correct],
+    prompt: options ? 'Vilken funktion beskriver grafen?' : 'Bestäm f(x) från grafen. Svara på formen f(x) = ax² + bx + c.',
+    options,
+    answer: options ? 'Alternativ ' + 'ABCDE'[correct] + ' · ' + expected : expected,
     steps: [
       'Parabeln öppnar ' + (a > 0 ? 'uppåt' : 'nedåt') + '. Koefficienten framför x² måste vara ' + (a > 0 ? 'positiv' : 'negativ') + '.',
       'Vändpunkten är (' + number(h) + '; ' + number(k) + '). Skriv då funktionen som f(x) = a · ' + square(h) +
         (k < 0 ? ' − ' + number(-k) : ' + ' + number(k)) + '.',
       'Läs av den andra markerade punkten (' + number(at) + '; ' + number(y) + '). Sätt in koordinaterna. Då får du a · ' +
         number((at - h) ** 2) + ' = ' + number(y - k) + ' och a = ' + number(a) + '.',
-      'Multiplicera ut kvadraten och förenkla. Då får du ' + options[correct] + '.',
+      'Multiplicera ut kvadraten och förenkla. Då får du ' + expected + '.',
     ],
     graph: { a, h, k, marks: [[h, k], [at, y]] },
   };

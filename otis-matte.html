@@ -43,17 +43,23 @@ h2:focus { outline: none; }
 h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -.05em; line-height: 1.05; }
 .brand p { margin: 5px 0 0; color: #dfd9f3; font-size: .875rem; }
 .stats { display: flex; margin: 0; min-width: 240px; padding: 9px 3px; border: 1px solid #5a517e; border-radius: 14px; }
-.stats div { display: flex; flex: 1; flex-direction: column; gap: 2px; padding-inline: 8px; text-align: center; }
+.stats div { position: relative; display: flex; flex: 1; flex-direction: column; gap: 2px; padding-inline: 6px; text-align: center; }
 .stats div + div { border-left: 1px solid #5a517e; }
 .stats dt { color: #e2dcf5; font-size: .875rem; white-space: nowrap; }
 .stats dd { order: -1; margin: 0; font-size: 1.18rem; font-weight: 750; color: #ffe3a2; font-variant-numeric: tabular-nums; }
+.stats progress { position: absolute; inset: auto 9px -5px; width: calc(100% - 18px); height: 3px; margin: 0; background: #5a517e; }
+.stats progress::-webkit-progress-bar { background: #5a517e; }
+.stats progress::-webkit-progress-value { background: #ffe3a2; }
+.stats progress::-moz-progress-bar { background: #ffe3a2; }
 main { padding-block: 26px 22px; }
 .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #e5def3; padding: 4px; border-radius: 15px; }
 .modes button { border-color: transparent; background: transparent; padding-inline: 4px; }
 .modes button[aria-pressed="true"] { color: #fff; background: #39257c; }
 #repeat-count { font-variant-numeric: tabular-nums; margin-inline-start: .1em; }
 #view { margin-top: 21px; }
-.card-progress { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; font-weight: 700; }
+.card-progress { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .875rem; font-weight: 700; }
+.card-progress span:nth-child(2) { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.card-progress button { color: #442a87; border-color: #8e7abf; min-height: 44px; padding-block: 4px; white-space: nowrap; }
 progress { appearance: none; display: block; width: 100%; height: 5px; border: 0; overflow: hidden; border-radius: 6px; margin: 8px 0 13px; background: #ddd4ef; }
 progress::-webkit-progress-bar { background: #ddd4ef; }
 progress::-webkit-progress-value { background: #684ac2; border-radius: 6px; }
@@ -62,6 +68,9 @@ progress::-moz-progress-bar { background: #684ac2; border-radius: 6px; }
   padding: clamp(19px, 5vw, 34px); border: 1px solid var(--line); border-radius: 23px;
   background: var(--paper); box-shadow: 0 10px 26px #24154e0b; overflow-wrap: anywhere;
 }
+.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.card-heading .topic { margin: 0; }
+.card-heading button { flex-shrink: 0; min-height: 44px; margin-block: -6px; padding: 4px 8px; font-size: .875rem; }
 .question {
   min-height: 224px; background-color: #fff;
   background-image: linear-gradient(90deg, #623db30a 1px, transparent 1px), linear-gradient(#623db30a 1px, transparent 1px);
@@ -80,21 +89,20 @@ h2 { font-size: clamp(1.2rem, 3.8vw, 1.52rem); line-height: 1.34; margin: 0; tex
 .steps li::marker, .options li::marker { color: #5738a3; font-weight: 750; }
 .options { padding-left: 2rem; margin: 12px 0 0; display: grid; gap: 4px; }
 .options li { border: 1px solid #e6dff1; border-radius: 8px; padding: 4px 9px; background: #fff; font: 1.12rem/1.35 Georgia, serif; }
-.actions, .pager { display: flex; gap: 9px; margin-top: 13px; }
-.actions > *, .pager > * { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.actions, .pager { gap: 9px; margin-top: 13px; }
+.actions { display: flex; }
+.actions > * { flex: 1 1 0; }
+.actions > *, .pager > * { min-width: 0; overflow-wrap: anywhere; }
 .primary, [data-grade][aria-pressed="true"] { background: var(--accent); color: #fff; border-color: transparent; }
 .primary:hover:not(:disabled), [data-grade][aria-pressed="true"]:hover { background: #412692; border-color: transparent; }
 .hold { position: relative; min-height: 56px; overflow: hidden; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .hold-fill { position: absolute; inset: 0; background: #ffffff29; transform: scaleX(0); transform-origin: left center; pointer-events: none; }
 .hold-label { position: relative; pointer-events: none; }
-.hold-hint, footer, .notice { color: var(--muted); font-size: .875rem; }
+.hold-hint, .notice { color: var(--muted); font-size: .875rem; }
 .hold-hint { margin: 8px 1px 0; text-align: center; }
-.pager { justify-content: space-between; }
-.pager-with-question { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; }
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pager button { background: transparent; }
-.pager [data-finish] { color: #442a87; border-color: #8e7abf; background: #fff; }
-.text-button { border-color: transparent; }
-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding: 16px 2px; }
+.text-button { border-color: transparent; color: #442a87; }
 .empty p, .results p { line-height: 1.5; }
 label { display: block; margin-top: 18px; font-weight: 650; }
 label span { color: var(--muted); font-weight: 400; }
@@ -114,7 +122,7 @@ textarea {
 .grid-line { stroke: #ded7ec; }
 .plot-axis { fill: none; stroke: #4a415f; stroke-width: 1.35; }
 .parabola { fill: none; stroke: #5939af; stroke-width: 2.8; }
-.symmetry-axis { stroke: #a55305; stroke-width: 1.45; stroke-dasharray: 4 4; }
+.symmetry-axis, .reference-line { stroke: #a55305; stroke-width: 1.45; stroke-dasharray: 4 4; }
 .plot-dot { fill: #a34606; stroke: #fff; stroke-width: 1.2; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -142,9 +150,10 @@ textarea {
         <div><h1>Otis Matte</h1><p>Andragradsekvationer · Matte 2b</p></div>
       </div>
       <dl class="stats" aria-label="Mina framsteg">
-        <div><dt>Nivå</dt><dd id="level-stat">1</dd></div>
+        <div><dt>Nivå</dt><dd><span id="level-stat">1</span><progress id="level-next" value="0" max="50" aria-label="50 XP till nästa nivå"></progress></dd></div>
         <div><dt>XP</dt><dd id="xp-stat">0</dd></div>
         <div><dt>Dagar i rad</dt><dd id="streak-stat">0</dd></div>
+        <div><dt>Klarade</dt><dd id="mastered-stat"></dd></div>
       </dl>
     </div>
   </header>
@@ -157,7 +166,6 @@ textarea {
     <p id="storage-note" class="notice" role="status" hidden></p>
     <p id="status" class="visually-hidden" role="status"></p>
     <div id="view"></div>
-    <footer><span id="mastered-stat"></span><span id="level-next"></span></footer>
     <noscript><p>Slå på JavaScript i webbläsaren för att använda övningskorten.</p></noscript>
   </main>
   <script>
@@ -177,7 +185,7 @@ const questionGroups = [
   ] },
   { topic: 'Okänd parameter', make: parameter, rows: [
     ['p01', 3, 1, 2, 4], ['p02', -2, -1, 3, 9], ['p03', 4, 1, -2, 1],
-    ['p04', 1, 2, 1, 2], ['p05', -3, -2, 2, 16],
+    ['p04', 1, 2, 1, 4], ['p05', -3, -2, 2, 16],
   ] },
   { topic: 'Algebra och pq-formeln', make: pq, rows: [
     ['a01', 2, 5, -7, 3, 9], ['a02', 3, -3, -11, 6, 1], ['a03', 1, 1, -14, 5, -2],
@@ -185,20 +193,20 @@ const questionGroups = [
     ['a07', 1, 4, 2, 2, 7], ['a08', 4, 0, -4, 0, 0],
   ] },
   { topic: 'Nollställen och symmetri', make: symmetry, rows: [
-    ['s01', 2, 6, 1], ['s02', -5, -2, 1], ['s03', 7, 3, -1],
-    ['s04', -6, -2, -1], ['s05', 1, -0.5, 1],
+    ['s01', 2, 6, 1], ['s02', -5, -2, 1, 'roots'], ['s03', 7, 3, -1, 'axis'],
+    ['s04', -6, -2, -1, 'turning'], ['s05', 1, -0.5, 1],
   ] },
   { topic: 'Andragradsolikheter', make: inequality, rows: [
-    ['o01', 0, 5, '>'], ['o02', 0, 9, '≤'], ['o03', 2, 4, '<'],
-    ['o04', -1, 2, '≥'], ['o05', 3, 16, '>'],
+    ['o01', 0, 5, '>'], ['o02', 0, 9, '≤', true], ['o03', 2, 4, '<'],
+    ['o04', -1, 2, '≥'], ['o05', 3, 16, '>', true],
   ] },
   { topic: 'Nollställe från två punkter', make: midpoint, rows: [
-    ['m01', -5, 8, 4], ['m02', -7, -1, -9], ['m03', 1, 7, 9],
+    ['m01', -5, 8, 4], ['m02', -7, -1, -9, true], ['m03', 1, 7, 9, true],
     ['m04', -4, 1, -5], ['m05', -3, 7, 5],
   ] },
-  { topic: 'Grafer och funktioner', make: matchGraph, rows: [
+  { topic: 'Grafer och funktioner', make: functionFromGraph, rows: [
     ['g01', 1, 2, 3, 2], ['g02', -1, -1, 4, 0], ['g03', 1, -2, -1, 3],
-    ['g04', -1, 2, -2, 1], ['g05', 0.5, 0, -2, 4],
+    ['g04', -1, 2, -2], ['g05', 0.5, 0, -2],
   ] },
 ];
 
@@ -333,10 +341,52 @@ function pq(a, b, c, d, e) {
   };
 }
 
-function symmetry(root, h, direction) {
+function symmetry(root, h, direction, task) {
   const other = 2 * h - root;
   const a = direction;
   const k = -a * (root - h) ** 2;
+  const left = Math.min(root, other);
+  const right = Math.max(root, other);
+  const rootMarks = [[left, 0], [right, 0]];
+  const answerGraph = { a, h, k, axis: true, marks: rootMarks };
+  if (task === 'roots') {
+    const graph = { a, h, k, marks: rootMarks };
+    return {
+      prompt: 'Läs av funktionens båda nollställen i grafen.',
+      graph: { ...graph, hideCoordinates: true },
+      answerGraph: graph,
+      answer: two('x', number(left), number(right)),
+      steps: [
+        'Ett nollställe är ett x-värde där y = 0. Sök där parabeln skär x-axeln.',
+        'Läs av x-koordinaten vid varje skärning. Till vänster får du ' + number(left) + ' och till höger ' + number(right) + '.',
+      ],
+    };
+  }
+  if (task === 'axis') {
+    return {
+      prompt: 'Bestäm symmetrilinjens ekvation med hjälp av de två nollställena i grafen.',
+      graph: { a, h, k, marks: rootMarks, hideCoordinates: true },
+      answer: 'x = ' + number(h),
+      steps: [
+        'De markerade skärningarna med x-axeln ligger vid x = ' + number(left) + ' och x = ' + number(right) + '.',
+        'Symmetrilinjen ligger mitt emellan nollställena. Ta medelvärdet av deras x-koordinater och skriv linjen som x = ' + number(h) + '.',
+      ],
+      answerGraph,
+    };
+  }
+  if (task === 'turning') {
+    const kind = a > 0 ? 'Minimipunkt' : 'Maximipunkt';
+    return {
+      prompt: 'Är den markerade vändpunkten en maximi- eller minimipunkt? Vid vilket x-värde ligger den?',
+      graph: { a, h, k, marks: [[h, k]], hideCoordinates: true },
+      answer: kind + ' vid x = ' + number(h),
+      steps: [
+        'Parabeln öppnar ' + (a > 0 ? 'uppåt, så vändpunkten ligger längst ner.' : 'nedåt, så vändpunkten ligger högst upp.'),
+        'Följ rutnätet från den markerade punkten till x-skalan. Punktens x-koordinat är ' + number(h) + '.',
+      ],
+      answerGraph: { a, h, k, axis: true, marks: [[h, k]] },
+    };
+  }
   return {
     prompt: 'En andragradsfunktion har ett nollställe vid x = ' + number(root) + ' och sitt ' +
       (a > 0 ? 'minsta' : 'största') + ' värde vid x = ' + number(h) + '. Bestäm det andra nollstället.',
@@ -346,11 +396,11 @@ function symmetry(root, h, direction) {
       'Det kända nollstället ligger ' + number(Math.abs(root - h)) + ' steg ' + (root < h ? 'till vänster' : 'till höger') + ' om linjen.',
       'Gå lika långt åt andra hållet. Då får du x = ' + number(other) + '.',
     ],
-    answerGraph: { a, h, k, axis: true, marks: [[root, 0], [other, 0]] },
+    answerGraph,
   };
 }
 
-function inequality(h, rhs, op) {
+function inequality(h, rhs, op, useGraph) {
   const outer = op === '>' || op === '≥';
   const inclusive = op === '≥' || op === '≤';
   const distance = radical(rhs);
@@ -359,49 +409,76 @@ function inequality(h, rhs, op) {
   const high = exact ? number(h + Math.sqrt(rhs)) : h === 0 ? distance : number(h) + ' + ' + distance;
   const less = inclusive ? '≤' : '<';
   const greater = inclusive ? '≥' : '>';
+  const answer = outer ? 'x ' + less + ' ' + low + ' eller x ' + greater + ' ' + high : low + ' ' + less + ' x ' + less + ' ' + high;
+  const boundaryRule = inclusive ? 'Likhet är tillåten, så båda gränserna ingår.' : 'Olikheten är strikt, så gränserna ingår inte.';
+  if (useGraph) {
+    const graph = { a: 1, h, k: 0, referenceY: rhs, marks: [[h - Math.sqrt(rhs), rhs], [h + Math.sqrt(rhs), rhs]] };
+    return {
+      prompt: 'Använd grafen. För vilka x gäller f(x) ' + op + ' ' + number(rhs) + '?',
+      graph,
+      answerGraph: graph,
+      answer,
+      steps: [
+        'Läs av var parabeln möter den streckade linjen y = ' + number(rhs) + '. Det sker vid x = ' + low + ' och x = ' + high + '.',
+        outer ? 'Kurvan är ovanför linjen utanför de två gränserna.' : 'Kurvan är nedanför linjen mellan de två gränserna.',
+        boundaryRule,
+      ],
+    };
+  }
   return {
     prompt: 'Bestäm alla x som uppfyller olikheten. Svara exakt.', equation: square(h) + ' ' + op + ' ' + number(rhs),
-    answer: outer ? 'x ' + less + ' ' + low + ' eller x ' + greater + ' ' + high : low + ' ' + less + ' x ' + less + ' ' + high,
+    answer,
     steps: [
       'Tänk på ' + binomial(h) + ' som avståndet med tecken från ' + number(h) + '. Avståndet utan tecken är alltid positivt eller noll.',
       'Kvadraten är ' + number(rhs) + ' när avståndet är ' + distance + '. Gränserna är därför ' + low + ' och ' + high + '.',
       (outer ? 'Större avstånd ger värden utanför gränserna.' : 'Mindre avstånd ger värden mellan gränserna.') +
-        (inclusive ? ' Likhet är tillåten, så båda gränserna ingår.' : ' Olikheten är strikt, så gränserna ingår inte.'),
+        ' ' + boundaryRule,
     ],
   };
 }
 
-function midpoint(x1, x2, y) {
+function midpoint(x1, x2, y, useGraph) {
   const h = (x1 + x2) / 2;
+  const a = y / (x1 - h) ** 2;
+  const marks = [[x1, y], [x2, y]];
   return {
-    prompt: 'En parabel går genom punkterna (' + number(x1) + '; ' + number(y) + ') och (' + number(x2) + '; ' + number(y) + '). Funktionen har exakt ett nollställe. Vilket?',
+    prompt: useGraph
+      ? 'Grafen har ett enda nollställe. Använd de två markerade punkterna för att bestämma nollstället och förklara varför.'
+      : 'En parabel går genom punkterna (' + number(x1) + '; ' + number(y) + ') och (' + number(x2) + '; ' + number(y) + '). Funktionen har exakt ett nollställe. Vilket?',
     answer: 'x = ' + number(h),
     steps: [
       'Punkterna har samma y-värde. De ligger därför lika långt från symmetrilinjen.',
       'Ta medelvärdet av x-koordinaterna. (' + number(x1) + ' + (' + number(x2) + '))/2 = ' + number(h) + '.',
       'När parabeln bara har ett nollställe nuddar den x-axeln i vändpunkten. Nollstället ligger därför på symmetrilinjen.',
     ],
-    answerGraph: { a: y / (x1 - h) ** 2, h, k: 0, axis: true, marks: [[x1, y], [x2, y], [h, 0]] },
+    graph: useGraph ? { a, h, k: 0, marks } : undefined,
+    answerGraph: { a, h, k: 0, axis: true, marks: [...marks, [h, 0]] },
   };
 }
 
-function matchGraph(a, h, k, correct) {
-  const variants = [[-a, h, k], [a, h + 2, k], [a, h, k - 3], [a * 2, h, k]];
-  variants.splice(correct, 0, [a, h, k]);
-  const options = variants.map(([scale, vertex, height]) =>
-    'f(x) = ' + poly(scale, -2 * scale * vertex, scale * vertex ** 2 + height));
+function functionFromGraph(a, h, k, correct) {
+  const formula = ([scale, vertex, height]) =>
+    'f(x) = ' + poly(scale, -2 * scale * vertex, scale * vertex ** 2 + height);
+  const expected = formula([a, h, k]);
+  let options;
+  if (correct !== undefined) {
+    const variants = [[-a, h, k], [a, h + 2, k], [a, h, k - 3], [a * 2, h, k]];
+    variants.splice(correct, 0, [a, h, k]);
+    options = variants.map(formula);
+  }
   const at = h === 0 ? 2 : 0;
   const y = a * (at - h) ** 2 + k;
   return {
-    prompt: 'Vilken funktion beskriver grafen?', options,
-    answer: 'Alternativ ' + 'ABCDE'[correct] + ' · ' + options[correct],
+    prompt: options ? 'Vilken funktion beskriver grafen?' : 'Bestäm f(x) från grafen. Svara på formen f(x) = ax² + bx + c.',
+    options,
+    answer: options ? 'Alternativ ' + 'ABCDE'[correct] + ' · ' + expected : expected,
     steps: [
       'Parabeln öppnar ' + (a > 0 ? 'uppåt' : 'nedåt') + '. Koefficienten framför x² måste vara ' + (a > 0 ? 'positiv' : 'negativ') + '.',
       'Vändpunkten är (' + number(h) + '; ' + number(k) + '). Skriv då funktionen som f(x) = a · ' + square(h) +
         (k < 0 ? ' − ' + number(-k) : ' + ' + number(k)) + '.',
       'Läs av den andra markerade punkten (' + number(at) + '; ' + number(y) + '). Sätt in koordinaterna. Då får du a · ' +
         number((at - h) ** 2) + ' = ' + number(y - k) + ' och a = ' + number(a) + '.',
-      'Multiplicera ut kvadraten och förenkla. Då får du ' + options[correct] + '.',
+      'Multiplicera ut kvadraten och förenkla. Då får du ' + expected + '.',
     ],
     graph: { a, h, k, marks: [[h, k], [at, y]] },
   };
@@ -414,7 +491,7 @@ if (typeof module !== 'undefined') module.exports = { questions, questionGroups 
 
 // Exakt parabel som kvadratisk Bézierkurva. Kontrollpunkten ligger på
 // tangenten vid den vänstra ändpunkten och mitt emellan ändpunkterna i x-led.
-function graphGeometry({ a, h, k, marks }) {
+function graphGeometry({ a, h, k, marks, referenceY }) {
   const xValues = [0, h, ...marks.map(([x]) => x)];
   const half = Math.max(2, Math.ceil(Math.max(...xValues.map(x => Math.abs(x - h))) + 0.6));
   const minX = Math.floor(h - half);
@@ -422,8 +499,9 @@ function graphGeometry({ a, h, k, marks }) {
   const f = x => a * (x - h) ** 2 + k;
   const edge = Math.abs(a) * Math.max(h - minX, maxX - h) ** 2;
   const visible = Math.max(4, Math.abs(k), ...marks.map(([, y]) => Math.abs(y)), edge * 0.67);
-  const minY = Math.floor(Math.min(0, k, ...marks.map(([, y]) => y), k - (a < 0 ? visible : 0)) - 1);
-  const maxY = Math.ceil(Math.max(0, k, ...marks.map(([, y]) => y), k + (a > 0 ? visible : 0)) + 1);
+  const yValues = [0, k, referenceY ?? 0, ...marks.map(([, y]) => y)];
+  const minY = Math.floor(Math.min(...yValues, k - (a < 0 ? visible : 0)) - 1);
+  const maxY = Math.ceil(Math.max(...yValues, k + (a > 0 ? visible : 0)) + 1);
   const bounds = { left: 36, right: 324, top: 20, bottom: 209 };
   const px = x => bounds.left + (x - minX) * (bounds.right - bounds.left) / (maxX - minX);
   const py = y => bounds.bottom - (y - minY) * (bounds.bottom - bounds.top) / (maxY - minY);
@@ -456,9 +534,13 @@ function graphMarkup(spec, id) {
     lines.push(`<path class="grid-line" d="M ${left} ${py(y)} H ${right}"/><text x="${left - 7}" y="${py(y) + 4}" text-anchor="end">${number(y)}</text>`);
   }
   const point = ([x, y]) => px(x) + ' ' + py(y);
+  const hasReference = spec.referenceY !== undefined;
+  const dashedLine = spec.axis ? 'x = ' + number(spec.h) : hasReference ? 'y = ' + number(spec.referenceY) : '';
+  const coordinates = spec.marks.map(([x, y]) => '(' + number(x) + '; ' + number(y) + ')').join(' och ');
+  const caption = dashedLine ? 'Streckad linje · ' + dashedLine : spec.hideCoordinates ? '' : 'Markerade punkter · ' + coordinates;
   const description = 'Parabeln öppnar ' + (spec.a > 0 ? 'uppåt' : 'nedåt') + '. Markerade punkter är ' +
     spec.marks.map(([x, y]) => 'x ' + number(x) + ', y ' + number(y)).join(' och ') + '.' +
-    (spec.axis ? ' Symmetrilinjen är x = ' + number(spec.h) + '.' : '');
+    (dashedLine ? ' Streckad linje vid ' + dashedLine + '.' : '');
   return `<figure class="plot">
     <svg viewBox="0 0 360 236" role="img" aria-labelledby="${id}-title ${id}-desc">
       <title id="${id}-title">Parabel i koordinatsystem</title><desc id="${id}-desc">${description}</desc>
@@ -470,13 +552,12 @@ function graphMarkup(spec, id) {
       <text x="${originX}" y="${bottom + 15}" text-anchor="middle">0</text>
       <g clip-path="url(#${id}-clip)">
         ${spec.axis ? `<path class="symmetry-axis" d="M ${px(spec.h)} ${top} V ${bottom}"/>` : ''}
+        ${hasReference ? `<path class="reference-line" d="M ${left} ${py(spec.referenceY)} H ${right}"/>` : ''}
         <path class="parabola" d="M ${point(curve[0])} Q ${point(curve[1])} ${point(curve[2])}"/>
         ${spec.marks.map(([x, y]) => `<circle class="plot-dot" cx="${px(x)}" cy="${py(y)}" r="4.5"/>`).join('')}
       </g>
     </svg>
-    ${spec.axis
-      ? `<figcaption>Streckad linje · x = ${number(spec.h)}</figcaption>`
-      : `<figcaption>Markerade punkter · ${spec.marks.map(([x, y]) => '(' + number(x) + '; ' + number(y) + ')').join(' och ')}</figcaption>`}
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
   </figure>`;
 }
 
@@ -578,8 +659,11 @@ if (typeof module !== 'undefined') module.exports = { graphGeometry };
     document.querySelector('#streak-stat').textContent = currentStreak();
     document.querySelector('#repeat-count').textContent = repeatCards().length;
     document.querySelector('#mastered-stat').textContent = ratings.filter(entry => entry.latest === 'known').length +
-      ' av ' + questions.length + ' klarade';
-    document.querySelector('#level-next').textContent = (50 - xp % 50) + ' XP till nästa nivå';
+      '/' + questions.length;
+    const levelProgress = document.querySelector('#level-next');
+    levelProgress.value = xp % 50;
+    levelProgress.title = (50 - levelProgress.value) + ' XP till nästa nivå';
+    levelProgress.setAttribute('aria-label', levelProgress.title);
   }
 
   function shuffled(items) {
@@ -613,8 +697,8 @@ if (typeof module !== 'undefined') module.exports = { graphGeometry };
       <ol class="steps">${card.steps.map(step => `<li>${step}</li>`).join('')}</ol>`;
   }
 
-  function progress(label, index, length) {
-    return `<div class="card-progress"><span>${label}</span><span>${index + 1} / ${length}</span></div>
+  function progress(label, index, length, action = '') {
+    return `<div class="card-progress"><span>${label}</span><span>${index + 1} / ${length}</span>${action}</div>
       <progress value="${index + 1}" max="${length}" aria-label="Kort ${index + 1} av ${length}"></progress>`;
   }
 
@@ -641,14 +725,16 @@ if (typeof module !== 'undefined') module.exports = { graphGeometry };
     return { list, index, field, card, markup: `
       ${progress(repeat ? 'Repetition' : 'Övningskort', index, list.length)}
       <article class="card ${revealed ? 'revealed' : 'question'}" aria-labelledby="card-title">
-        <p class="topic">${card.topic}</p>
+        <div class="card-heading">
+          <p class="topic">${card.topic}</p>
+          ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
+        </div>
         ${revealed ? `<h2 id="card-title" tabindex="-1">Facit</h2>${answerBody(card)}` : questionBody(card)}
       </article>
       <div class="actions">${controls}</div>
       ${revealed ? '' : '<p id="hold-hint" class="hold-hint">Lös uppgiften först. Håll sedan inne knappen, mellanslag eller Enter.</p>'}
-      <div class="pager${revealed ? ' pager-with-question' : ''}">
+      <div class="pager">
         <button data-move="-1" ${list.length < 2 ? 'disabled' : ''}>Föregående</button>
-        ${revealed ? '<button class="text-button" data-question>Visa uppgiften</button>' : ''}
         <button data-move="1" ${list.length < 2 ? 'disabled' : ''}>Nästa</button>
       </div>` };
   }
@@ -678,7 +764,7 @@ if (typeof module !== 'undefined') module.exports = { graphGeometry };
         <div class="actions"><button class="primary" data-start>Nytt provpass</button></div></section>`;
     }
     const card = byId.get(exam.ids[exam.index]);
-    return `${progress('Provpass', exam.index, exam.ids.length)}
+    return `${progress('Provpass', exam.index, exam.ids.length, '<button data-finish>Lämna in</button>')}
       <article class="card question" aria-labelledby="card-title">
         ${questionBody(card)}
         <label for="exam-note">Mitt svar <span>(valfritt)</span></label>
@@ -686,7 +772,6 @@ if (typeof module !== 'undefined') module.exports = { graphGeometry };
       </article>
       <div class="pager">
         <button data-move="-1" ${exam.index === 0 ? 'disabled' : ''}>Föregående</button>
-        <button data-finish>Lämna in</button>
         <button data-move="1" ${exam.index === exam.ids.length - 1 ? 'disabled' : ''}>Nästa</button>
       </div>`;
   }

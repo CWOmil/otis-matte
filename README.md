@@ -2,6 +2,8 @@
 
 50 övningskort för andragradsekvationer och parabler i Matte 2b. Övningarna bygger på momenten i uppgift 8–15 på de två provsidorna, med nya tal och exempel.
 
+Tolv uppgifter visar en parabel redan på frågesidan. Tre är flervalsfrågor. På övriga får du bland annat läsa av nollställen, motivera symmetri, lösa olikheter grafiskt eller skriva en funktion från grafens punkter.
+
 ## Öppna på datorn
 
 Dubbelklicka på `otis-matte.html`. Filen innehåller hela appen och fungerar utan nätverk. Öppna `index.html` om du vill köra källversionen med separata filer. För en mobil är en vanlig Vercel-länk det enklaste sättet att komma igång.

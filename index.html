@@ -19,9 +19,10 @@
         <div><h1>Otis Matte</h1><p>Andragradsekvationer · Matte 2b</p></div>
       </div>
       <dl class="stats" aria-label="Mina framsteg">
-        <div><dt>Nivå</dt><dd id="level-stat">1</dd></div>
+        <div><dt>Nivå</dt><dd><span id="level-stat">1</span><progress id="level-next" value="0" max="50" aria-label="50 XP till nästa nivå"></progress></dd></div>
         <div><dt>XP</dt><dd id="xp-stat">0</dd></div>
         <div><dt>Dagar i rad</dt><dd id="streak-stat">0</dd></div>
+        <div><dt>Klarade</dt><dd id="mastered-stat"></dd></div>
       </dl>
     </div>
   </header>
@@ -34,7 +35,6 @@
     <p id="storage-note" class="notice" role="status" hidden></p>
     <p id="status" class="visually-hidden" role="status"></p>
     <div id="view"></div>
-    <footer><span id="mastered-stat"></span><span id="level-next"></span></footer>
     <noscript><p>Slå på JavaScript i webbläsaren för att använda övningskorten.</p></noscript>
   </main>
 </body>
